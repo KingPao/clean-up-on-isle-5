@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clean-up on Aisle 5</title>
+<meta name="claude:search" content="A playable 3D arcade game where a dog knocks over a pile of tennis balls in a supermarket and surfs down the aisles on a yellow wet-floor sign riding the rolling balls. Cel-shaded with thick ink outlines. Steer, grind shelf rails, pipes and checkout belts, land kickflips, spins and backflips, collect dog treats, outrun a security guard and beat three rotating bosses: a floor scrubber, a forklift and an inflatable bear. An endless runner with skateboard-style tricks, built with Three.js.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--y:#ffd21f;--r:#e4002b;--k:#1a1a1a;--w:#fffdf6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#ffe45c;color:var(--k);font:16px/1.45 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{display:block;position:fixed;inset:0;touch-action:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(70,0,110,.3) 100%)}
+#hud{position:fixed;inset:12px 12px auto;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;pointer-events:none}
+.tag{background:var(--w);border:3px solid var(--k);border-radius:10px;overflow:hidden;box-shadow:4px 4px 0 rgba(0,0,0,.25);min-width:84px}
+.tag b{display:block;background:var(--r);color:#fff;font-size:13px;padding:2px 10px}
+.tag span{display:block;font:28px/1.1 'Luckiest Guy',Impact,sans-serif;padding:5px 10px 1px}
+#comboTag b{background:var(--k)}#comboTag span{color:var(--r)}
+#guardTag b{background:#22306b}#guardTag.near span{color:var(--r)}#bossTag b{background:#6a2bd1}#bossTag span{color:#6a2bd1;letter-spacing:.05em}
+#readyTag b{background:var(--r)}#readyTag{background:var(--y);animation:rdy .45s ease-in-out infinite alternate}
+@keyframes rdy{to{transform:scale(1.08) rotate(-2deg);box-shadow:0 0 18px 4px #ffd21f}}
+@media (prefers-reduced-motion:reduce){#readyTag{animation:none}}
+#ann{position:fixed;top:88px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:var(--w);border:3px solid var(--k);border-radius:10px;overflow:hidden;box-shadow:4px 4px 0 rgba(0,0,0,.25);text-align:center;pointer-events:none}
+#ann b{display:block;background:var(--y);font-size:13px;padding:2px 10px;border-bottom:3px solid var(--k)}
+#ann span{display:block;font:20px/1.2 'Luckiest Guy',Impact,sans-serif;padding:7px 10px 3px}
+#annBar{height:7px;background:#e6e1d6}#annFill{display:block;height:100%;width:100%;background:var(--r)}
+#ann[hidden]{display:none}
+#bal{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);width:min(320px,70vw);height:18px;border:3px solid var(--k);border-radius:10px;box-shadow:4px 4px 0 rgba(0,0,0,.25);pointer-events:none;
+ background:linear-gradient(90deg,#e4002b 0 12%,#ffd21f 12% 37.5%,#39c46a 37.5% 62.5%,#ffd21f 62.5% 88%,#e4002b 88%)}
+#bal::before{content:'Balance';position:absolute;left:0;right:0;top:-26px;text-align:center;font:18px 'Luckiest Guy',Impact,sans-serif;color:#fff;-webkit-text-stroke:1.5px var(--k);paint-order:stroke fill}
+#bal.steady::before{content:'Steady!';color:#7dff9c}
+#balN{position:absolute;top:-8px;width:8px;height:28px;margin-left:-4px;background:var(--k);border:2px solid #fff;border-radius:4px}
+#bal[hidden],#qte[hidden]{display:none}
+#qte{position:fixed;left:50%;top:52%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 10px;padding:10px 16px 12px;background:var(--w);border:4px solid var(--k);border-radius:14px;box-shadow:6px 6px 0 var(--r);pointer-events:none;animation:qin .15s ease-out}
+#qte b{font:400 44px/1 'Luckiest Guy',Impact,sans-serif;background:var(--y);border:3px solid var(--k);border-bottom-width:6px;border-radius:10px;padding:6px 14px 2px}
+#qte span{font:400 40px/1 'Luckiest Guy',Impact,sans-serif}
+#qte div{grid-column:1/-1;height:8px;background:#e6e1d6;border-radius:4px;overflow:hidden}#qteFill{display:block;height:100%;width:100%;background:var(--r)}
+#qte.ok{border-color:#1f9d55;box-shadow:6px 6px 0 #1f9d55}#qte.ok b{background:#7dff9c}
+#qte.bad{border-color:var(--r)}#qte.bad b{background:#ff9aa8;text-decoration:line-through}
+@keyframes qin{from{transform:translateX(-50%) scale(.6)}}
+@media (prefers-reduced-motion:reduce){#qte{animation:none}}
+@media (pointer:coarse){#bal{bottom:170px}#qte{top:40%}}
+/* cutscene: letterbox bars, title card, ring-timer prompt */
+#lb::before,#lb::after{content:'';position:fixed;left:0;right:0;height:0;background:#000;transition:height .4s;pointer-events:none;z-index:1}
+#lb::before{top:0}#lb::after{bottom:0}
+body.cine #lb::before,body.cine #lb::after{height:11vh}
+body.cine #hud,body.cine #hint,body.cine #ann,body.cine #bal{visibility:hidden}
+#offer{position:fixed;top:150px;left:50%;transform:translateX(-50%);background:var(--y);color:var(--k);font-size:20px;animation:nudge .7s ease-in-out infinite alternate}
+#offer kbd{font-size:16px;vertical-align:2px}
+@keyframes nudge{to{transform:translateX(-50%) scale(1.06)}}
+#offer[hidden],#ct[hidden],#cq[hidden]{display:none}
+#ct{position:fixed;left:6vw;bottom:calc(11vh + 24px);z-index:2;color:#fff;pointer-events:none;animation:ctIn .5s ease-out}
+#ct b{display:block;font:400 clamp(40px,8vw,76px)/1 'Luckiest Guy',Impact,sans-serif;border-bottom:5px solid var(--r);padding-bottom:4px}
+#ct span{display:block;margin-top:8px;font-weight:900;font-size:17px}
+@keyframes ctIn{from{opacity:0;transform:translateX(-40px)}}
+#cq{--p:1;position:fixed;left:50%;top:48%;transform:translate(-50%,-50%);z-index:2;display:grid;justify-items:center;gap:8px;pointer-events:none}
+#cqR{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--y) calc(var(--p)*360deg),rgba(0,0,0,.45) 0);border:4px solid var(--k);animation:ring .5s ease-in-out infinite alternate}
+#cqK{min-width:84px;height:84px;padding:0 8px;border-radius:42px;display:grid;place-items:center;background:var(--w);border:4px solid var(--k);font:400 32px/1 'Luckiest Guy',Impact,sans-serif}
+#cqW{font:400 34px/1 'Luckiest Guy',Impact,sans-serif;color:#fff;-webkit-text-stroke:2px var(--k);paint-order:stroke fill;text-shadow:3px 3px 0 var(--k);text-transform:uppercase}
+#cq.ok #cqK{background:#7dff9c}#cq.bad #cqK{background:#ff9aa8}
+@keyframes ring{to{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){#cqR,#offer{animation:none}}
+#right{margin-left:auto;text-align:right}
+#lives{display:flex;gap:4px;justify-content:flex-end}
+#lives svg{width:40px;height:24px;display:block}
+#lives .lost{opacity:.2}
+#aisle{display:inline-block;margin-top:6px;background:var(--r);color:#fff;border:3px solid var(--k);border-radius:8px;padding:3px 10px 0;font:20px 'Luckiest Guy',Impact,sans-serif}
+#pop,#sub{position:fixed;left:8px;right:8px;text-align:center;pointer-events:none;font-family:'Luckiest Guy',Impact,sans-serif;color:var(--y);-webkit-text-stroke:2px var(--k);paint-order:stroke fill;text-shadow:4px 4px 0 var(--k);opacity:0}
+#pop{top:24%;font-size:clamp(34px,7.5vw,64px);line-height:1.05}
+#sub{top:calc(24% + clamp(48px,9vw,78px));font-size:clamp(18px,3.6vw,28px);color:#fff}
+.show{animation:pop 1.6s ease-out forwards}
+.bad{color:#ff6b6b}
+@keyframes pop{0%{opacity:0;transform:scale(.4) rotate(-6deg)}12%{opacity:1;transform:scale(1.12) rotate(2deg)}22%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+@media (prefers-reduced-motion:reduce){@keyframes pop{0%,80%{opacity:1}100%{opacity:0}}}
+#hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;font-weight:900;font-size:14px;color:#5b554b;pointer-events:none}
+.card{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(26,26,26,.32)}
+.card[hidden]{display:none}
+@media (min-width:900px){#title{justify-items:start;padding-left:6vw;background:linear-gradient(90deg,rgba(26,26,26,.35),transparent 70%)}}
+.card>div{width:min(520px,100%);background:var(--y);border:5px solid var(--k);border-radius:18px;box-shadow:10px 10px 0 var(--r);padding:22px 24px 24px;max-height:100%;overflow:auto}
+h1{margin:0 0 6px;font:400 clamp(34px,8vw,52px)/1.02 'Luckiest Guy',Impact,sans-serif}
+.lede{margin:0 0 16px;font-size:17px;font-weight:700}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;margin:0 0 18px;font-weight:700}
+kbd{display:inline-block;min-width:30px;padding:2px 7px;border:2px solid var(--k);border-bottom-width:4px;border-radius:6px;background:var(--w);font:900 14px Nunito,sans-serif;text-align:center;margin-right:3px}
+button{font:400 22px 'Luckiest Guy',Impact,sans-serif;background:var(--r);color:#fff;border:3px solid var(--k);border-radius:12px;padding:12px 26px 8px;min-height:48px;cursor:pointer;box-shadow:4px 4px 0 var(--k)}
+button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--k)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.best{font-weight:900}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.stats div{background:var(--w);border:3px solid var(--k);border-radius:10px;padding:6px 8px 4px;text-align:center;font-weight:900;font-size:13px}
+.stats b{display:block;font:400 26px 'Luckiest Guy',Impact,sans-serif}
+#touch,.tc{display:none}
+@media (pointer:coarse){
+ #touch{display:flex;position:fixed;left:12px;right:12px;bottom:14px;justify-content:space-between;align-items:flex-end;pointer-events:none}
+ #touch>div{display:flex;gap:10px;pointer-events:auto}
+ #touch .pad{display:grid;grid-template-columns:repeat(3,48px);gap:8px}
+ .tb{width:66px;height:66px;border-radius:50%;padding:0;font-size:20px;touch-action:none;opacity:.92}
+ .pad .tb{width:48px;height:48px;font-size:13px;background:var(--y);color:var(--k)}
+ .pad .big{grid-column:1/-1;width:100%;height:62px;border-radius:16px;background:var(--r);color:#fff;font-size:22px}
+ .kb,#hint{display:none}.tc{display:block}
+}
+</style>
+</head>
+<body>
+<div id="vig"></div>
+<div id="hud">
+ <div class="tag"><b>Score</b><span id="score">0</span></div>
+ <div class="tag"><b>Treats</b><span id="treats">0</span></div>
+ <div class="tag" id="comboTag" hidden><b>Combo</b><span id="combo">×1</span></div>
+ <div class="tag" id="guardTag" hidden><b>Security</b><span id="guard">40m</span></div>
+ <div class="tag" id="readyTag" hidden><b>★ Special</b><span>Ready!</span></div>
+ <div class="tag" id="bossTag" hidden><b id="bossName">Scrubber</b><span id="bossHp">■■■</span></div>
+ <div id="right"><div id="lives"></div><div id="aisle">Aisle 5</div></div>
+</div>
+<div id="ann" hidden><b>Attention shoppers</b><span id="annT"></span><div id="annBar"><i id="annFill"></i></div></div>
+<div id="pop"></div><div id="sub"></div>
+<div id="bal" hidden><i id="balN"></i></div>
+<div id="lb"></div>
+<button id="offer" hidden>Manager spotted! <kbd>E</kbd> Disrespect</button>
+<div id="ct" hidden><b>The Manager</b><span>Employee of the month, 1987. Hates dogs.</span></div>
+<div id="cq" hidden><div id="cqR"><b id="cqK">K</b></div><span id="cqW">Launch</span></div>
+<div id="qte" hidden><b id="qteK">J</b><span id="qteA">◀</span><div><i id="qteFill"></i></div></div>
+<div id="hint">← → steer · Space jump · J K L tricks in the air · jump by a shelf to grind · M mute</div>
+<div id="touch">
+ <div><button class="tb" data-k="L" aria-label="Steer left">◀</button><button class="tb" data-k="R" aria-label="Steer right">▶</button></div>
+ <div class="pad"><button class="tb" data-k="flip">Flip</button><button class="tb" data-k="spin">Spin</button><button class="tb" data-k="back">Back</button><button class="tb big" data-k="jump">Jump</button></div>
+</div>
+<section class="card" id="title"><div>
+ <h1>Clean-up on Aisle 5</h1>
+ <p class="lede">One good dog. One giant pile of tennis balls. One wet-floor sign. Ride the rolling balls down the aisles, land sick tricks and grab every treat.</p>
+ <div class="ctl kb">
+  <span><kbd>←</kbd><kbd>→</kbd></span><span>Steer (or A / D)</span>
+  <span><kbd>Space</kbd></span><span>Jump. Hop cans, melons and crates</span>
+  <span><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></span><span>Kickflip, 360 spin, backflip while airborne</span>
+  <span><kbd>Space</kbd> by a shelf</span><span>Land on the chrome rail to grind. Jump off the rail to reach the shelf tops; steer away to drop</span>
+  <span>Basement</span><span>Keep the balance needle green with ← →, hit the J K L prompt to switch pipes</span>
+  <span><kbd>E</kbd></span><span>Grab 30 treats in a row without getting hit and the manager shows up. Press E, then hit the keys on screen</span>
+ </div>
+ <p class="tc lede">Steer with ◀ ▶, tap Jump, then Flip, Spin or Back while airborne. Jump next to a shelf to grind its rail, jump again to grind the shelf top.</p>
+ <p class="lede" style="font-size:15px">Finish a trick before you land or you bail. Grinds and clean landings build speed and combo, and keep security off your tail. Crashing loses your momentum. Run into a rolling cart to get towed. The store gets wilder the further you go: the floor caves in, the freezer aisle is ice, the checkout belts are rails, and something big is cleaning aisle 27.</p>
+ <div class="row"><button id="go" disabled>Loading…</button><span class="best" id="bestT"></span></div>
+</div></section>
+<section class="card" id="over" hidden><div>
+ <h1 id="overT">Clean-up on Aisle 5!</h1>
+ <p class="lede">The store manager would like a word.</p>
+ <div class="stats"><div><b id="oS">0</b>Score</div><div><b id="oT">0</b>Treats</div><div><b id="oD">0</b>Metres</div><div><b id="oM">0</b>Managers floored</div></div>
+ <div class="row"><button id="again">Surf again</button><span class="best" id="oB"></span></div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), TAU=Math.PI*2, T=THREE;
+const rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0], clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const ease=p=>p<.5?2*p*p:1-(-2*p+2)**2/2;
+const G=30, CH=40, NCH=5, HALF=5.5, PILE_Z=-34, SIGN_Z=-30, RL=5, RH=1.3, RIDE=.5;
+const RAIL_X=HALF-.35, RAIL_Y=1.55, RAIL_LEN=36.6, TOP_Y=4.86;
+const railAt=z=>Math.abs(z-Math.round(z/CH)*CH)<RAIL_LEN/2;
+// grind levels: the chrome bumper rail (gaps between aisles) and the shelf tops (continuous, with overstock to hop)
+// y = height of the grind surface; jump = pop off it (the rail pop is big enough to reach the top)
+const GL=[{x:RAIL_X,y:RAIL_Y+.07,n:'Rail grind',on:railAt,pts:1,jump:15},{x:HALF+.12,y:TOP_Y,n:'Top-shelf grind',on:()=>true,pts:1.6,jump:8.5}];
+// run layout: every 40-unit chunk k belongs to a section. n aisle, b collapsed floor (pipes), f freezer, c checkout, x scrubber boss
+const CYCLE='nnnbbbbnnfffnncccnnxxxxxxxxxxxxn',secOf=k=>k<3?'n':CYCLE[(k-3)%CYCLE.length],secAt=z=>secOf(Math.round(-z/CH)),floorAt=z=>secAt(z)!=='b';
+// z of a section's front (dir 1) or back (dir -1) edge
+function secEdge(z,dir){let k=Math.round(-z/CH);const s=secOf(k);while(secOf(k-dir)===s)k-=dir;return -k*CH+dir*CH/2}
+const SECMSG={b:["The floor's cracking!",matchMedia('(pointer:coarse)').matches?'Balance with ◀ ▶, tap the prompt to switch pipes':'Balance with ← →, hit J K L to switch pipes'],f:['Frozen foods','Slippery ice. Watch the freezer doors'],c:['Checkout lanes','Grind the belts past the scanners']};
+const coarse=matchMedia('(pointer:coarse)').matches;
+
+/* ---------- renderer & scene ---------- */
+const renderer=new T.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); // ponytail: capped; the ink pass renders the scene twice
+renderer.outputEncoding=T.sRGBEncoding;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene=new T.Scene(),BG=0xffe45c;
+scene.background=new T.Color(BG);scene.fog=new T.Fog(BG,45,135);
+const camera=new T.PerspectiveCamera(62,1,.1,300);camera.position.set(2.6,2,4.6);camera.layers.enable(1);
+scene.add(new T.HemisphereLight(0xffffff,0xb59cff,.42));
+const sun=new T.DirectionalLight(0xfff3dc,.8);renderer.shadowMap.autoUpdate=false;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;
+Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});scene.add(sun,sun.target);
+
+// cel shading: hard 3-step light ramp tinted purple in the shadows (comic style); roughness/metalness from the old PBR calls are dropped
+const grad=new T.DataTexture(new Uint8Array([105,70,200,255,205,190,255,255,255,255,255,255]),3,1,T.RGBAFormat);
+grad.minFilter=grad.magFilter=T.NearestFilter;grad.generateMipmaps=false;grad.needsUpdate=true;
+const std=(c,o={})=>{const{metalness,roughness,...r}=o;return new T.MeshToonMaterial(Object.assign({color:c,gradientMap:grad},r))};
+function mk(geo,mat,x=0,y=0,z=0,parent){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;if(parent)parent.add(m);return m}
+function tex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
+const IMP='Impact,"Arial Black",sans-serif';
+
+/* ---------- textures ---------- */
+const floorTex=tex(256,256,(g,w)=>{g.fillStyle='#ffd3ec';g.fillRect(0,0,w,w);g.fillStyle='#ffffff';g.fillRect(0,0,w/2,w/2);g.fillRect(w/2,w/2,w/2,w/2);g.strokeStyle='#ffa8d6';g.lineWidth=3;for(const[x,y]of[[0,0],[w/2,0],[0,w/2],[w/2,w/2]])g.strokeRect(x,y,w/2,w/2)},[HALF,CH/2]);
+const ballTex=tex(256,128,(g,w,h)=>{g.fillStyle='#d4e836';g.fillRect(0,0,w,h);g.strokeStyle='#fbfbef';g.lineWidth=7;g.beginPath();for(let x=0;x<=w;x+=4){const y=h/2+Math.sin(x/w*TAU*2)*h*.28;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()});
+const signTex=tex(256,384,(g,w)=>{g.fillStyle='#ffd21f';g.fillRect(0,0,w,384);g.strokeStyle='#1a1a1a';g.lineWidth=10;g.strokeRect(12,12,w-24,360);g.fillStyle='#1a1a1a';g.textAlign='center';g.font='48px '+IMP;g.fillText('CAUTION',w/2,76,w-40);
+ g.lineWidth=8;g.lineJoin='round';g.beginPath();g.moveTo(w/2,100);g.lineTo(w/2+82,242);g.lineTo(w/2-82,242);g.closePath();g.stroke();
+ g.beginPath();g.arc(w/2-14,150,12,0,TAU);g.fill();g.lineWidth=9;g.lineCap='round';g.beginPath();
+ g.moveTo(w/2-6,166);g.lineTo(w/2+14,200);g.lineTo(w/2+46,188);g.moveTo(w/2+14,200);g.lineTo(w/2-6,230);g.moveTo(w/2,176);g.lineTo(w/2-34,168);g.moveTo(w/2,176);g.lineTo(w/2+34,158);g.stroke();
+ g.font='56px '+IMP;g.fillText('WET',w/2,304);g.fillText('FLOOR',w/2,356,w-40)});
+const melonTex=tex(256,128,(g,w,h)=>{g.fillStyle='#62b043';g.fillRect(0,0,w,h);g.fillStyle='#24602a';for(let x=0;x<w;x+=32){g.beginPath();for(let y=0;y<=h;y+=8)g.lineTo(x+Math.sin(y*.15)*4,y);for(let y=h;y>=0;y-=8)g.lineTo(x+13+Math.sin(y*.15)*4,y);g.fill()}});
+const saleTex=tex(256,256,(g,w)=>{g.fillStyle='#c79a63';g.fillRect(0,0,w,w);g.fillStyle='#e4002b';g.beginPath();for(let i=0;i<24;i++){const a=i/24*TAU,r=i%2?78:108;g.lineTo(w/2+Math.cos(a)*r,w/2+Math.sin(a)*r)}g.fill();g.fillStyle='#fff';g.textAlign='center';g.font='64px '+IMP;g.fillText('SALE',w/2,w/2+10);g.font='26px '+IMP;g.fillText('KIBBLE 2 FOR 1',w/2,w/2+44,150)});
+const hazTex=tex(128,128,(g,w)=>{g.fillStyle='#ffd21f';g.fillRect(0,0,w,w);g.fillStyle='#1a1a1a';for(let i=-2;i<3;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64+32,0);g.lineTo(i*64+32+w,w);g.lineTo(i*64+w,w);g.fill()}},[1,1]);
+const offerTex=tex(512,180,(g,w,h)=>{g.fillStyle='#ffd21f';g.fillRect(0,0,w,h);g.fillStyle='#e4002b';g.fillRect(0,0,w,66);g.fillStyle='#fff';g.textAlign='center';g.font='50px '+IMP;g.fillText('SPECIAL OFFER',w/2,52,w-30);g.fillStyle='#1a1a1a';g.font='56px '+IMP;g.fillText('TENNIS BALLS 3 FOR $5',w/2,140,w-30)});
+const CATS=['Pets & sports','Snacks','Breakfast cereal','Canned goods','Pasta & sauces','Cleaning','Bakery','Drinks','Frozen','Produce','Baking','Coffee & tea'];
+const SECN={b:['DANGER','Floor works below','#1a1a1a','#ffd21f'],f:['FROZEN','Freezer aisle','#1f6fd1','#fff'],c:['CHECKOUT','Lanes 1 to 3','#14905a','#fff'],x:['WARNING','Cleaning in progress','#6a2bd1','#ffd21f']};
+const aisleTex=(n,s,sub)=>{const q=SECN[s];return tex(512,200,(g,w,h)=>{g.fillStyle=q?q[2]:'#e4002b';g.fillRect(0,0,w,h);g.fillStyle='#fffdf6';g.fillRect(10,124,w-20,66);g.fillStyle=q?q[3]:'#fff';g.textAlign='center';g.font='96px '+IMP;g.fillText(q?q[0]:'AISLE '+n,w/2,106,w-30);g.fillStyle='#1a1a1a';g.font='bold 44px Arial,sans-serif';g.fillText(q?q[1]:sub||CATS[(n-5)%CATS.length],w/2,172,w-40)})};
+const iceTex=tex(256,256,(g,w)=>{g.fillStyle='#cfeeff';g.fillRect(0,0,w,w);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=3;for(let i=0;i<9;i++){const x=rand(0,w),y=rand(0,w);g.beginPath();g.moveTo(x,y);g.lineTo(x+rand(-60,60),y+rand(20,90));g.stroke()}g.strokeStyle='#a9d8f2';g.strokeRect(0,0,w,w)},[HALF,CH/2]);
+const pizzaTex=tex(128,128,(g,w)=>{g.fillStyle='#e4002b';g.fillRect(0,0,w,w);g.fillStyle='#f6c453';g.beginPath();g.arc(w/2,w/2,44,0,TAU);g.fill();g.fillStyle='#c2361a';for(const[x,y]of[[50,48],[80,56],[60,80],[84,86],[42,74]]){g.beginPath();g.arc(x,y,8,0,TAU);g.fill()}},[1,1]);
+const beltTex=tex(64,64,(g,w)=>{g.fillStyle='#26262c';g.fillRect(0,0,w,w);g.fillStyle='#45454f';g.fillRect(0,0,w,10)},[1,8]);
+const grateTex=tex(128,128,(g,w)=>{g.fillStyle='#5a606a';g.fillRect(0,0,w,w);g.fillStyle='#1d2026';for(let y=10;y<w;y+=16)g.fillRect(10,y,w-20,8)});
+const bossTex=tex(512,160,(g,w,h)=>{g.fillStyle='#1a1a1a';g.fillRect(0,0,w,h);g.fillStyle='#ffc400';for(let x=-40;x<w;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x+20,0);g.lineTo(x+40,18);g.lineTo(x+20,18);g.fill();g.beginPath();g.moveTo(x,h-18);g.lineTo(x+20,h-18);g.lineTo(x+40,h);g.lineTo(x+20,h);g.fill()}g.textAlign='center';g.font='64px '+IMP;g.fillText('SCRUB-O-TRON',w/2,96,w-30);g.font='30px '+IMP;g.fillStyle='#fff';g.fillText('3000 · SPOTLESS OR ELSE',w/2,132,w-30)});
+
+/* ---------- aisle chunks ---------- */
+const floorMat=std(0xffffff,{map:floorTex,roughness:.22}),ceilMat=new T.MeshBasicMaterial({color:0xfdf7ff}),lightMat=new T.MeshBasicMaterial({color:0xffffff});
+const shelfMat=std(0xf4f6ff),kickMat=std(0xe4002b),backMat=std(0xf3f1ea),edgeMat=std(0xffd21f),prodMat=std(0xffffff,{roughness:.55});
+const gFloor=new T.PlaneGeometry(HALF*2,CH),gCeil=new T.PlaneGeometry(HALF*2+3.4,CH),gBack=new T.BoxGeometry(.15,4.9,CH),gKick=new T.BoxGeometry(1.6,.35,CH),gShelf=new T.BoxGeometry(1.6,.08,CH),gEdge=new T.BoxGeometry(.05,.13,CH),gPost=new T.BoxGeometry(.12,4.9,.12),gLight=new T.BoxGeometry(.35,.06,7),gBox=new T.BoxGeometry(1,1,1),gCan=new T.CylinderGeometry(.5,.5,1,12);
+const iceMat=std(0xffffff,{map:iceTex}),pitMat=new T.MeshBasicMaterial({color:0x15121c}),wallMat=std(0x6b6470),beamMat=std(0xb0412b),tileMat=std(0xf3efe6),glassFrz=std(0xbfe6ff,{transparent:true,opacity:.3}),frameMat=std(0xe9eef2);
+const gPitWall=new T.PlaneGeometry(CH,7),gBeam=new T.BoxGeometry(HALF*2,.45,.45),gTile=new T.BoxGeometry(1.25,.15,1.1),gGlass=new T.BoxGeometry(.04,4.3,CH),gMull=new T.BoxGeometry(.09,4.3,.12);
+const gRail=new T.CylinderGeometry(.07,.07,RAIL_LEN,10).rotateX(Math.PI/2),gBracket=new T.BoxGeometry(.4,.08,.08),railMat=std(0xc9d3dc);
+const LV=[.39,1.49,2.59,3.69],PACK=[0xff2e88,0x2b59ff,0xa6ff00,0xffd23f,0xff7a00,0x00e5ff,0x8a2be2,0xffffff,0xff4d4d,0x00c2a8,0xfff36b,0xff9ff3,0x5bff9e,0x1a1aff];
+const dummy=new T.Object3D();
+function fillProducts(bm,cm){
+ const col=new T.Color();let bi=0,ci=0;
+ for(const s of[-1,1])for(const y0 of LV){let z=-CH/2+.15;
+  while(z<CH/2-1){const can=Math.random()<.35,n=2+(Math.random()*5|0),h=can?rand(.35,.9):rand(.5,.92),w=can?rand(.34,.48):rand(.42,.8);col.setHex(pick(PACK));
+   for(let i=0;i<n&&z<CH/2-w;i++){
+    dummy.position.set(s*(HALF+(can?.45:.75)),y0+h/2,z+w/2);dummy.scale.set(can?w:.95,h,w);dummy.updateMatrix();
+    if(can){cm.setMatrixAt(ci,dummy.matrix);cm.setColorAt(ci++,col)}else{bm.setMatrixAt(bi,dummy.matrix);bm.setColorAt(bi++,col)}
+    z+=w+.04}
+   z+=.12}}
+ bm.count=bi;cm.count=ci;
+}
+function makeChunk(){
+ const g=new T.Group();scene.add(g);
+ const add=(geo,m,x,y,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o};
+ const backM=backMat.clone(),kickM=kickMat.clone(),postM=kickMat.clone(); // per-aisle colours, set in placeChunk
+ const f=add(gFloor,floorMat,0,0);f.rotation.x=-Math.PI/2;f.receiveShadow=true;
+ add(gCeil,ceilMat,0,8.6).rotation.x=Math.PI/2;
+ for(const s of[-1,1]){
+  add(gBack,backM,s*(HALF+1.65),2.45);add(gKick,kickM,s*(HALF+.8),.175);
+  for(const y of[.35,1.45,2.55,3.65,4.79]){add(gShelf,shelfMat,s*(HALF+.8),y);add(gEdge,edgeMat,s*(HALF+.02),y-.02)}
+  for(let z=-CH/2;z<CH/2;z+=5)add(gPost,postM,s*(HALF+.06),2.45,z);
+  for(let z=-15;z<20;z+=10)add(gLight,lightMat,s*2.2,8.56,z);
+  add(gRail,railMat,s*RAIL_X,RAIL_Y);
+  for(let z=-RAIL_LEN/2+.3;z<RAIL_LEN/2;z+=6)add(gBracket,railMat,s*(RAIL_X+.2),RAIL_Y,z);
+ }
+ const bm=new T.InstancedMesh(gBox,prodMat,760),cm=new T.InstancedMesh(gCan,prodMat,760);
+ bm.frustumCulled=cm.frustumCulled=false;fillProducts(bm,cm);g.add(bm,cm);
+ const sign=add(new T.PlaneGeometry(4.2,1.64),new T.MeshBasicMaterial({side:T.DoubleSide}),0,6.1,-12);
+ // basement pit (floor gone): dark bottom, concrete walls under the shelves, steel beams, broken tiles at the edges
+ const pit=new T.Group(),frz=new T.Group();g.add(pit,frz);
+ const pf=new T.Mesh(gFloor,pitMat);pf.rotation.x=-Math.PI/2;pf.position.y=-7;pit.add(pf);
+ for(const s of[-1,1]){const w=new T.Mesh(gPitWall,wallMat);w.position.set(s*HALF,-3.5,0);w.rotation.y=-s*Math.PI/2;pit.add(w);
+  const gl=new T.Mesh(gGlass,glassFrz);gl.position.set(s*(HALF+.04),2.55,0);frz.add(gl);
+  for(let z=-CH/2;z<=CH/2;z+=2.5){const m=new T.Mesh(gMull,frameMat);m.position.set(s*(HALF+.05),2.55,z);frz.add(m)}}
+ for(let z=-15;z<20;z+=10){const b=new T.Mesh(gBeam,beamMat);b.position.set(0,-1.5,z);pit.add(b)}
+ const deb=z=>{const d=new T.Group();for(let i=0;i<8;i++)mk(gTile,tileMat,-4.8+i*1.37+rand(-.2,.2),-rand(.1,.7),z+rand(-.7,.7),d).rotation.set(rand(-.7,.7),rand(-.4,.4),rand(-.6,.6));pit.add(d);return d};
+ return{g,sign,k:-1,floor:f,pit,frz,debF:deb(CH/2),debB:deb(-CH/2),backM,kickM,postM};
+}
+// bold shelving colours: [back panel, kick plate + uprights]; normal aisles cycle, sections have their own
+const SHELF={n:[[0x2b59ff,0xff2e88],[0xff2e88,0xffd23f],[0x00c2a8,0xff7a00],[0x8a2be2,0xa6ff00],[0xff7a00,0x2b59ff],[0x13c4ff,0xff2e88]],
+ b:[0x3a2a5c,0xffd23f],f:[0xbfeaff,0x2b59ff],c:[0x19d38a,0xffd23f],x:[0xff2e88,0x8a2be2]};
+// sky/fog colour per section, blended as you travel
+const SKY={n:0xffe45c,b:0x4a2275,f:0x9be8ff,c:0x8fffc4,x:0xff5aa8};
+const chunks=Array.from({length:NCH},makeChunk);
+function placeChunk(c,k){c.g.position.z=-k*CH;if(c.k===k)return;c.k=k;const s=secOf(k);
+ if(c.sign.material.map)c.sign.material.map.dispose();c.sign.material.map=aisleTex(5+k,s,k>=3&&s==='n'?THEMES[themeOf(k)].n:'');c.sign.material.needsUpdate=true;
+ const pal=SHELF[s]||SHELF.n[k%SHELF.n.length];c.backM.color.setHex(pal[0]);c.kickM.color.setHex(pal[1]);c.postM.color.setHex(pal[1]);
+ c.floor.visible=s!=='b';c.floor.material=s==='f'?iceMat:floorMat;c.pit.visible=s==='b';c.frz.visible=s==='f';
+ c.debF.visible=s==='b'&&secOf(k-1)!=='b';c.debB.visible=s==='b'&&secOf(k+1)!=='b'}
+
+/* ---------- the dog ---------- */
+// a scruffy street mutt: orange coat, brown saddle, white socks and bib, headphones and a bandana
+function makeDog(fc=0xe8892a,sc=0x7a3a12,ac=0x00b8d4){
+ const fur=std(fc),saddle=std(sc),cream=std(0xfff1d6),dark=std(0x1b1020),pink=std(0xff6f91),red=std(0xe4002b),cyan=std(ac),gum=std(0x3a2030);
+ const sph=(r,m,p,x,y,z,sx=1,sy=1,sz=1)=>{const o=mk(new T.SphereGeometry(r,18,12),m,x,y,z,p);o.scale.set(sx,sy,sz);return o};
+ const cyl=(r1,r2,h,m,p,x,y,z,seg=10)=>mk(new T.CylinderGeometry(r1,r2,h,seg),m,x,y,z,p);
+ const d=new T.Group();
+ // torso: deep chest, tucked waist, round haunches
+ sph(.42,fur,d,0,1.06,-.22,1,1.02,1.12);
+ sph(.33,fur,d,0,.98,.4,1,.95,1.05);
+ sph(.3,fur,d,0,.98,.1,.95,.85,1);
+ sph(.34,saddle,d,0,1.2,.12,.92,.45,1.45);
+ sph(.29,cream,d,0,.96,-.5,.92,1.05,.62);
+ cyl(.17,.24,.44,fur,d,0,1.42,-.5).rotation.x=-.55;
+ // bandana: knotted collar plus a triangle point on the chest
+ mk(new T.TorusGeometry(.21,.06,6,16),red,0,1.36,-.56,d).rotation.x=Math.PI/2-.55;
+ const tri=mk(new T.ConeGeometry(.26,.34,3),red,0,1.16,-.7,d);tri.rotation.x=Math.PI+.35;tri.scale.z=.35;
+ // head
+ const head=new T.Group();head.position.set(0,1.66,-.74);d.add(head);
+ sph(.33,fur,head,0,0,0,1,.95,1.05);
+ sph(.2,fur,head,0,-.07,-.24,1.25,.8,1);
+ const muz=cyl(.15,.19,.34,cream,head,0,-.1,-.4);muz.rotation.x=Math.PI/2;muz.scale.x=1.1;
+ sph(.16,cream,head,0,-.05,-.42,1.1,.75,1.1);
+ sph(.085,dark,head,0,-.01,-.6,1.35,.9,1);
+ const jaw=new T.Group();jaw.position.set(0,-.2,-.28);head.add(jaw);
+ mk(new T.BoxGeometry(.24,.07,.3),cream,0,0,-.13,jaw);
+ mk(new T.BoxGeometry(.2,.04,.24),gum,0,.04,-.12,jaw);
+ const tongue=mk(new T.BoxGeometry(.13,.03,.3),pink,.04,.02,-.3,jaw);tongue.rotation.set(.55,0,-.15);
+ for(const s of[-1,1]){
+  sph(.095,lightMat,head,s*.15,.08,-.25,1,1.15,.55);
+  sph(.05,dark,head,s*.14,.07,-.3,1,1.2,.6);
+  sph(.017,lightMat,head,s*.125,.1,-.325);
+  mk(new T.BoxGeometry(.16,.04,.06),dark,s*.15,.2,-.27,head).rotation.z=s*.35;
+ }
+ // headphones over the skull
+ mk(new T.TorusGeometry(.36,.035,6,20,Math.PI),dark,0,.02,.04,head);
+ for(const s of[-1,1]){const c=cyl(.13,.13,.1,dark,head,s*.35,.0,.04,14);c.rotation.z=Math.PI/2;const cap=cyl(.1,.1,.03,cyan,head,s*.415,0,.04,14);cap.rotation.z=Math.PI/2}
+ // big pointed ears sticking out in front of the headband, one dark
+ const ears=[-1,1].map(s=>{const e=new T.Group();e.position.set(s*.2,.24,-.06);e.rotation.z=-s*.45;head.add(e);
+  mk(new T.ConeGeometry(.15,.44,4),s<0?saddle:fur,0,.2,0,e).scale.z=.4;mk(new T.ConeGeometry(.08,.26,4),pink,0,.15,-.04,e).scale.z=.3;return e});
+ // legs: thigh, shin, white sock, big paw
+ const legs=[[-.22,-.38,1],[.22,-.38,1],[-.23,.42,0],[.23,.42,0]].map(([x,z,front])=>{
+  const l=new T.Group();l.position.set(x,.95,z);d.add(l);
+  if(front)cyl(.11,.09,.46,fur,l,0,-.22,0);else{sph(.2,fur,l,0,-.08,0,.75,1.15,1);cyl(.1,.085,.4,fur,l,0,-.36,.04).rotation.x=-.2}
+  cyl(.085,.08,.34,cream,l,0,-.66,0);
+  sph(.13,cream,l,0,-.86,-.05,1.05,.55,1.35);return l});
+ // three-piece tail so the wag whips
+ const tail=new T.Group();tail.position.set(0,1.2,.66);tail.rotation.x=.75;d.add(tail);
+ cyl(.05,.075,.3,fur,tail,0,.15,0);
+ const tail2=new T.Group();tail2.position.y=.3;tail2.rotation.x=.4;tail.add(tail2);
+ cyl(.035,.05,.28,fur,tail2,0,.14,0);sph(.06,cream,tail2,0,.3,0,1,1.4,1);
+ return{d,head,ears,legs,tail,tail2,jaw};
+}
+const rig=new T.Group(),pivot=new T.Group(),inner=new T.Group();
+pivot.position.y=.9;inner.position.y=-.9;rig.add(pivot);pivot.add(inner);scene.add(rig);
+const yel=std(0xffd21f,{roughness:.45}),signMat=std(0xffffff,{map:signTex,roughness:.45});
+const gBoard=new T.BoxGeometry(1.25,.1,2),boardM=[yel,yel,signMat,yel,yel,yel],board=mk(gBoard,boardM,0,.05,0,inner);
+const dog=makeDog();inner.add(dog.d);
+// gold ring under the board while the manager special is ready
+const aura=new T.Mesh(new T.RingGeometry(1.1,1.45,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffd21f,transparent:true,opacity:.85,depthWrite:false,fog:false}));aura.position.y=.02;aura.layers.set(1);aura.visible=false;inner.add(aura);
+
+/* ---------- the sign, the pile and the balls ---------- */
+const aSign=new T.Group();aSign.position.set(0,1.7,SIGN_Z);scene.add(aSign);
+{const pg=new T.BoxGeometry(1.1,1.75,.05).translate(0,-.875,0),pm=[yel,yel,yel,yel,signMat,yel];
+ mk(pg,pm,0,0,0,aSign).rotation.x=-.24;const bk=new T.Group();bk.rotation.y=Math.PI;aSign.add(bk);mk(pg,pm,0,0,0,bk).rotation.x=-.24;}
+{const pole=new T.CylinderGeometry(.05,.05,3.6,8);for(const x of[-1.8,1.8])mk(pole,shelfMat,x,1.8,PILE_Z-2);
+ mk(new T.PlaneGeometry(3.8,1.34),new T.MeshBasicMaterial({map:offerTex}),0,3.9,PILE_Z-1.97);}
+const ballGeo=new T.SphereGeometry(.25,16,12),ballMat=std(0xffffff,{map:ballTex,roughness:.85});
+const ball=p=>({home:p,p:p.clone(),v:new T.Vector3(),r:new T.Vector3(rand(0,TAU),0,rand(0,TAU))});
+const pile=[];for(let l=0;l<6;l++){const nx=14-l,nz=6-l;for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)pile.push(ball(new T.Vector3((i-(nx-1)/2)*.5,.25+l*.36,PILE_Z+(j-(nz-1)/2)*.5)))}
+const trail=Array.from({length:44},()=>ball(new T.Vector3(0,-5,0)));
+const CARP=[];for(let i=0;i<4;i++)for(let j=0;j<6;j++)CARP.push({x:(i-1.5)*.4+rand(-.05,.05),z:(j-2.5)*.4+rand(-.05,.05),a:rand(0,TAU),b:rand(0,TAU)});
+const inst=(n,shadow)=>{const m=new T.InstancedMesh(ballGeo,ballMat,n);m.frustumCulled=false;m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m};
+const pileMesh=inst(pile.length,false),trailMesh=inst(trail.length,true),carpet=inst(CARP.length,true);
+// pups: a small pool of other dogs surfing the ball wave (reused, never rebuilt)
+const pups=[[0xf4f1ea,0x1b1020,0xe4002b],[0x3a2a22,0x1b1020,0xffd21f],[0x9aa3ad,0x4b5560,0x7cff4f]].map(c=>{
+ const g=new T.Group(),dd=makeDog(...c);mk(gBoard,boardM,0,.55,0,g);for(let i=0;i<6;i++)mk(ballGeo,ballMat,(i%2-.5)*.6,.25,((i>>1)-1)*.6,g);
+ dd.d.position.y=.6;dd.d.scale.setScalar(.9);dd.d.rotation.y=-.35;dd.head.rotation.y=.3;dd.legs.forEach((l,i)=>l.rotation.x=i<2?-.25:.3);g.add(dd.d);
+ return{g,dog:dd,used:false}});
+function simBalls(arr,dt){for(const b of arr){if(b.p.y<-9)continue;b.v.y-=G*dt;b.p.addScaledVector(b.v,dt);
+ const fl=floorAt(b.p.z)?.25:-30;
+ if(b.p.y<fl){b.p.y=fl;b.v.y*=-.42;if(Math.abs(b.v.y)<1)b.v.y=0}
+ const k=Math.exp(-dt*(b.p.y<.3?.9:.1));b.v.x*=k;b.v.z*=k;
+ if(Math.abs(b.p.x)>HALF-.3){b.p.x=Math.sign(b.p.x)*(HALF-.3);b.v.x*=-.5}
+ b.r.x+=b.v.z*dt*4;b.r.z-=b.v.x*dt*4}}
+function drawBalls(mesh,arr){arr.forEach((b,i)=>{dummy.position.copy(b.p);dummy.rotation.set(b.r.x,0,b.r.z);dummy.scale.setScalar(1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)});mesh.instanceMatrix.needsUpdate=true}
+let trailI=0;
+function emit(n=1,spread=1){for(let i=0;i<n;i++){const b=trail[trailI++%trail.length];b.p.set(P.x+rand(-.6,.6),.25+Math.max(0,P.y),P.z+.9);b.v.set(rand(-3,3)*spread,rand(0,2.5)*spread,-P.S*rand(.15,.55))}}
+function drawCarpet(dt){const air=P.grounded?0:1,sp=1+air*.25;P.roll+=P.S*dt/.25;
+ CARP.forEach((c,i)=>{dummy.position.set(P.x+c.x*sp,P.y+.25-air*.08,P.z+c.z*sp);dummy.rotation.set(c.a-P.roll,0,c.b);dummy.scale.setScalar(1);dummy.updateMatrix();carpet.setMatrixAt(i,dummy.matrix)});carpet.instanceMatrix.needsUpdate=true}
+
+const SPN=90,spPos=new Float32Array(SPN*3).fill(-10),spV=Array.from({length:SPN},()=>new T.Vector3()),spL=new Float32Array(SPN);let spI=0;
+const spGeo=new T.BufferGeometry();spGeo.setAttribute('position',new T.BufferAttribute(spPos,3));
+const sparks=new T.Points(spGeo,new T.PointsMaterial({color:0xffe14d,size:.18,fog:false}));sparks.frustumCulled=false;sparks.layers.set(1);scene.add(sparks);
+function spark(){const i=spI++%SPN,s=P.gs;spPos.set([s.x+rand(-.1,.1),s.y,P.z+rand(-.7,.7)],i*3);spV[i].set(rand(-2,2)-s.side*1.5,rand(1.5,5),-P.S*rand(.3,.7));spL[i]=rand(.2,.45)}
+function simSparks(dt){for(let i=0;i<SPN;i++){if(spL[i]<=0)continue;spL[i]-=dt;spV[i].y-=G*.5*dt;for(let a=0;a<3;a++)spPos[i*3+a]+=spV[i].getComponent(a)*dt;if(spL[i]<=0)spPos[i*3+1]=-10}spGeo.attributes.position.needsUpdate=true}
+
+/* ---------- obstacles, ramps, treats ---------- */
+const canMats=[0xd62828,0x2a9d8f,0x1982c4,0xf4a261].map(c=>std(c,{metalness:.35,roughness:.35})),gCanO=new T.CylinderGeometry(.22,.22,.34,16);
+const melonMat=std(0xffffff,{map:melonTex,roughness:.45}),gMelon=new T.SphereGeometry(.42,20,14);
+const crateMat=std(0xa0703f),orangeMat=std(0xff8c1a,{roughness:.5}),gOr=new T.SphereGeometry(.17,12,10),gCrate=new T.BoxGeometry(1.3,.6,.9);
+const metal=std(0x9aa4ad,{metalness:.7,roughness:.3}),wire=new T.MeshBasicMaterial({color:0x5c656e,wireframe:true}),glass=std(0xb8c2cc,{transparent:true,opacity:.22}),black=std(0x222222),redM=std(0xe4002b);
+const gBasket=new T.BoxGeometry(1.3,.8,1.7,5,3,7),gLeg=new T.CylinderGeometry(.04,.04,.95,6),gWheel=new T.CylinderGeometry(.12,.12,.08,12).rotateZ(Math.PI/2),gHandle=new T.CylinderGeometry(.06,.06,1.4,8).rotateZ(Math.PI/2),gRack=new T.BoxGeometry(1.1,.04,1.4);
+const cardMat=std(0xc79a63),saleMat=std(0xffffff,{map:saleTex}),gTower=new T.BoxGeometry(1.6,.88,1.6),gStock=new T.BoxGeometry(1,.45,.9);
+const treatMat=std(0xe0a466,{emissive:0x4a2a00,roughness:.5}),gShaft=new T.CylinderGeometry(.09,.09,.6,10).rotateZ(Math.PI/2),gKnob=new T.SphereGeometry(.13,12,10);
+const rampMat=std(0xffffff,{map:hazTex,roughness:.5});
+const gRamp=(()=>{const s=new T.Shape();s.moveTo(0,0);s.lineTo(RL,0);s.lineTo(RL,RH);s.closePath();return new T.ExtrudeGeometry(s,{depth:2.8,bevelEnabled:false}).rotateY(Math.PI/2).translate(-1.4,0,RL/2)})();
+const OB={
+ cans:[.75,.3,1.02,()=>{const g=new T.Group(),m=pick(canMats);for(let r=0;r<3;r++)for(let i=0;i<3-r;i++)mk(gCanO,m,(i-(2-r)/2)*.48,.17+r*.34,0,g);return g}],
+ melons:[.9,.85,.75,()=>{const g=new T.Group();for(const[x,z]of[[-.45,.2],[.45,.25],[0,-.45]]){const m=mk(gMelon,melonMat,x,.36,z,g);m.rotation.set(Math.PI/2,0,rand(-.5,.5));m.scale.set(1,1.25,.86)}return g}],
+ crate:[.68,.48,.9,()=>{const g=new T.Group();mk(gCrate,crateMat,0,.3,0,g);for(let i=0;i<4;i++)for(let j=0;j<3;j++)mk(gOr,orangeMat,(i-1.5)*.3,.72,(j-1)*.28,g);return g}],
+ cart:[.8,1,2.3,()=>{const g=new T.Group();mk(gBasket,glass,0,1.3,0,g).castShadow=false;const w=new T.Mesh(gBasket,wire);w.position.y=1.3;g.add(w);
+  for(const x of[-.55,.55])for(const z of[-.7,.7]){mk(gLeg,metal,x,.5,z,g);mk(gWheel,black,x,.12,z,g)}
+  mk(gRack,metal,0,.32,0,g);mk(gHandle,redM,0,1.78,1,g);g.rotation.y=rand(-.35,.35);return g}],
+ tower:[.85,.85,2.64,()=>{const g=new T.Group();for(let i=0;i<3;i++)mk(gTower,[cardMat,cardMat,cardMat,cardMat,saleMat,cardMat],rand(-.08,.08),.44+i*.88,0,g).rotation.y=rand(-.12,.12);return g}],
+};
+const LOW=['cans','melons','crate'],TALL=['tower']; // carts are never obstacles: every cart is a tow booster
+const boostTex=tex(256,128,(g,w,h)=>{g.fillStyle='#a6ff00';g.fillRect(0,0,w,h);g.strokeStyle='#1a1a1a';g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);g.fillStyle='#1a1a1a';g.font='70px '+IMP;g.textAlign='center';g.fillText('BOOST',w/2,90,w-30)});
+const boostMat=new T.MeshBasicMaterial({map:boostTex,side:T.DoubleSide}),gFlag=new T.PlaneGeometry(1.1,.55),gFlagPole=new T.CylinderGeometry(.03,.03,1.4,6);
+function mkTreat(){const g=new T.Group();g.add(new T.Mesh(gShaft,treatMat));for(const x of[-.3,.3])for(const y of[-.09,.09]){const k=new T.Mesh(gKnob,treatMat);k.position.set(x,y,0);g.add(k)}g.scale.setScalar(1.25);return g}
+let objs=[],nextZ=0;
+OB.cone=[.4,.4,.85,()=>{const g=new T.Group();mk(gConeO,coneMat,0,.42,0,g);mk(gConeBase,coneMat,0,.03,0,g);mk(gConeBand,lightMat,0,.5,0,g);return g}];
+const coneMat=std(0xff6a00),gConeO=new T.ConeGeometry(.3,.8,12),gConeBase=new T.BoxGeometry(.7,.06,.7),gConeBand=new T.CylinderGeometry(.13,.16,.12,12);
+// spills, vents
+const gEll=new T.CircleGeometry(1,24).rotateX(-Math.PI/2),milkM=std(0xffffff),honeyM=std(0xf0a81c),marbleM=std(0xdde6f5),sudsM=std(0xeaf7ff),marbleMats=[0xe63946,0x1982c4,0x2a9d8f,0xffca3a].map(c=>std(c));
+const gMarble=new T.SphereGeometry(.09,8,6),gCarton=new T.BoxGeometry(.35,.6,.35),gJar=new T.CylinderGeometry(.2,.2,.4,12),gSud=new T.SphereGeometry(.25,10,8);
+const gGrate=new T.BoxGeometry(1.6,.06,1.6),grateMat=std(0xffffff,{map:grateTex}),gWind=new T.CylinderGeometry(.75,.75,5,16,1,true),windMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.25,depthWrite:false,side:T.DoubleSide});
+function mkSpill(ty){const g=new T.Group(),e=new T.Mesh(gEll,{milk:milkM,honey:honeyM,marbles:marbleM,suds:sudsM}[ty]);e.position.y=.02;e.scale.set(1.1,1,1.5);e.receiveShadow=true;g.add(e);
+ if(ty==='milk')mk(gCarton,milkM,.7,.2,.6,g).rotation.set(0,.5,Math.PI/2);
+ if(ty==='honey')mk(gJar,honeyM,-.6,.2,.7,g);
+ if(ty==='marbles')for(let i=0;i<14;i++)mk(gMarble,pick(marbleMats),rand(-.9,.9),.09,rand(-1.3,1.3),g);
+ if(ty==='suds')for(let i=0;i<7;i++)mk(gSud,sudsM,rand(-.8,.8),.05,rand(-1.1,1.1),g).scale.setScalar(rand(.6,1.4));
+ return g}
+// basement pipes, water jets, checkout belts, freezer doors
+const pipeMats=[0xc8743a,0x8d99a6,0x3b8f5a].map(c=>std(c)),strutMat=std(0x4a4452),gPipeU=new T.CylinderGeometry(.22,.22,1,12).rotateX(Math.PI/2),gFlange=new T.CylinderGeometry(.3,.3,.14,12).rotateX(Math.PI/2),gStrut=new T.BoxGeometry(.12,1,.12);
+const jetMat=new T.MeshBasicMaterial({color:0x6fd3ff,transparent:true,opacity:.6,depthWrite:false,side:T.DoubleSide}),gJet=new T.CylinderGeometry(.45,.12,2,10,1,true);
+const counterMat=std(0xdfe3e8),beltMat=std(0xffffff,{map:beltTex}),scanMat=std(0xff3355,{emissive:0x8a0016}),gCounter=new T.BoxGeometry(1.3,.94,1),gBeltTop=new T.BoxGeometry(1,.08,1),gScan=new T.BoxGeometry(.9,.1,.5),gPoleS=new T.BoxGeometry(.08,1.1,.08),gScreen=new T.BoxGeometry(.06,.4,.5);
+const doorMat=std(0xdff3ff,{transparent:true,opacity:.5}),gDoor=new T.BoxGeometry(.07,2.6,1.4).translate(0,0,-.7),gHandleV=new T.BoxGeometry(.06,.9,.06),pizzaMat=std(0xffffff,{map:pizzaTex});
+function put(g,o){scene.add(g);o.grp=g;objs.push(o);return o}
+function drop(o){scene.remove(o.grp);if(o.pup)o.pup.used=false}
+// chain pipes are the grindable path (each links to .next); the others are scenery below it
+function addPipe(x,zr,top,len,chain){const g=new T.Group(),m=pick(pipeMats),cy=top-.22;
+ mk(gPipeU,m,0,cy,0,g).scale.z=len;for(const e of[-len/2,len/2])mk(gFlange,m,0,cy,e,g);
+ for(let s=-len/2+1.5;s<len/2;s+=5)mk(gStrut,strutMat,0,(cy-7)/2,s,g).scale.y=cy+7;
+ g.position.set(x,0,zr-len/2);return put(g,{kind:'pipe',x,z:zr-len/2,len,hw:.3,hd:len/2,h:0,gy:chain?top:null,chain,next:null,seed:rand(0,100),gn:'Pipe grind',gpts:1.3})}
+function addJet(p,z){const g=new T.Group(),w=new T.Mesh(gJet,jetMat);w.position.y=p.gy+1;w.layers.set(1);g.add(w);g.position.set(p.x,0,z);return put(g,{kind:'jet',x:p.x,z,hw:.4,hd:.5,h:0,top:p.gy+2,fx:w})}
+function addBelt(x,zr,len){const g=new T.Group();mk(gCounter,counterMat,0,.47,0,g).scale.z=len;mk(gBeltTop,beltMat,0,.98,0,g).scale.z=len-.5;mk(gScan,scanMat,0,1.0,-len/2+.4,g);mk(gPoleS,metal,.72,1.45,-len/2+1.2,g);mk(gScreen,black,.72,2,-len/2+1.2,g);
+ g.position.set(x,0,zr-len/2);return put(g,{kind:'belt',x,z:zr-len/2,len,hw:.65,hd:len/2,h:1,gy:1.06,cw:1.4,gn:'Belt grind',gpts:1.2})}
+/* ---------- hazard markers: yellow triangle = jump it, red "!" = go around it ---------- */
+const signMatOf=draw=>new T.SpriteMaterial({map:tex(128,128,draw),fog:true,depthWrite:false});
+const jumpSign=signMatOf((g,w)=>{g.lineJoin='round';g.beginPath();g.moveTo(w/2,10);g.lineTo(w-8,w-14);g.lineTo(8,w-14);g.closePath();g.fillStyle='#ffd23f';g.fill();g.lineWidth=10;g.strokeStyle='#1a1a1a';g.stroke();
+ g.fillStyle='#1a1a1a';g.beginPath();g.moveTo(w/2,36);g.lineTo(w/2+25,70);g.lineTo(w/2+9,70);g.lineTo(w/2+9,96);g.lineTo(w/2-9,96);g.lineTo(w/2-9,70);g.lineTo(w/2-25,70);g.closePath();g.fill()});
+const dodgeSign=signMatOf((g,w)=>{g.beginPath();g.arc(w/2,w/2,58,0,TAU);g.fillStyle='#ffffff';g.fill();g.beginPath();g.arc(w/2,w/2,48,0,TAU);g.fillStyle='#ff1f3d';g.fill();
+ g.fillStyle='#fff';g.fillRect(w/2-8,30,16,44);g.beginPath();g.arc(w/2,90,9,0,TAU);g.fill()});
+const stripeTex=c=>tex(64,64,(g,w)=>{g.fillStyle=c;for(let i=-w;i<w*2;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i+8,0);g.lineTo(i+8-w,w);g.lineTo(i-w,w);g.fill()}g.strokeStyle=c;g.lineWidth=7;g.strokeRect(3,3,w-6,w-6)});
+const floorMark=c=>new T.MeshBasicMaterial({map:stripeTex(c),transparent:true,opacity:.9,depthWrite:false});
+const jumpFloor=floorMark('#ffd23f'),dodgeFloor=floorMark('#ff1f3d'),gMarkFloor=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+const JUMP=new Set(['cans','melons','crate','cone','bball','top']),DODGE=new Set(['tower','door']);
+function markers(o,dx=0){const low=JUMP.has(o.kind);if(!low&&!DODGE.has(o.kind))return;const g=o.grp,list=[];
+ const sp=new T.Sprite(low?jumpSign:dodgeSign);sp.scale.set(1.15,1.15,1);sp.position.set(dx,(o.kind==='door'?2.7:o.h)+.8,0);sp.layers.set(1);g.add(sp);list.push(sp);
+ if(o.kind!=='door'&&o.kind!=='bball'){const f=new T.Mesh(gMarkFloor,low?jumpFloor:dodgeFloor);f.scale.set(o.hw*2+.5,1,o.hd*2+1.6);f.position.set(dx,.025,.5);f.layers.set(1);g.add(f);list.push(f)}
+ o.mk=list}
+function addDoor(s,z){const g=new T.Group(),pv=new T.Group();g.add(pv);mk(gDoor,doorMat,0,1.35,0,pv).castShadow=false;mk(gHandleV,railMat,-s*.07,1.3,-1.25,pv);
+ g.position.set(s*(HALF-.04),0,z);const o=put(g,{kind:'door',x:s*HALF,z:z-.4,s,pv,op:0,hw:.65,hd:.6,h:0});markers(o,-s*.7);o.mk[0].visible=false;return o}
+function add(kind,x,z,y=0,type){let g,o;
+ if(kind!=='treat'&&y===0&&!floorAt(z))return null; // nothing stands over the pit
+ if(kind==='treat'){g=mkTreat();o={hw:.45,hd:.3,h:0}}
+ else if(kind==='ramp'){g=mk(gRamp,rampMat);o={hw:1.4,hd:RL/2,h:RH}}
+ else if(kind==='top'){g=new T.Group();mk(gStock,cardMat,0,.225,0,g);mk(gStock,Math.random()<.5?[cardMat,cardMat,cardMat,cardMat,saleMat,cardMat]:cardMat,rand(-.08,.08),.675,0,g).rotation.y=rand(-.2,.2);o={hw:.55,hd:.5,h:.9}}
+ else if(kind==='tow'){g=OB.cart[3]();g.rotation.y=0;mk(gFlagPole,metal,.55,2.3,.95,g);const fl=new T.Mesh(gFlag,boostMat);fl.position.set(.55,2.75,.95);g.add(fl);o={hw:.8,hd:1,h:2.3,spd:Math.max(P.S,16)*.55}}
+ else if(kind==='pup'){const p=pups.find(p=>!p.used);if(!p)return null;p.used=true;g=p.g;g.rotation.set(0,0,0);o={hw:.7,hd:1,h:2.4,spd:Math.max(P.S,16)*.7,pup:p,bumped:0,sq:0}}
+ else if(kind==='spill'){g=mkSpill(type);o={hw:1.1,hd:1.4,h:0,type}}
+ else if(kind==='bball'){g=new T.Group();const b=mk(gBBall,bballMat,0,.6,0,g);o={hw:.6,hd:.6,h:1.2,spd:-9,spinner:b}} // rolls toward you
+ else if(kind==='vent'){g=new T.Group();mk(gGrate,grateMat,0,.03,0,g);const w=new T.Mesh(gWind,windMat);w.position.y=2.5;w.layers.set(1);g.add(w);o={hw:.8,hd:.8,h:0,fx:w}}
+ else{const d=OB[kind];g=d[3]();o={hw:d[0],hd:d[1],h:d[2]}}
+ g.position.set(x,y,z);const r=put(g,Object.assign(o,{kind,x,y,z}));markers(r);return r}
+// one-lane extras scattered through the aisles
+function feature(k,x,z){
+ if(k==='spill')add('spill',x,z,0,pick(['milk','milk','honey','marbles']));
+ else if(k==='vent'){if(add('vent',x,z)){const S=Math.max(P.S,16);for(let i=1;i<=6;i++){const tt=i*.18;add('treat',x,z-tt*S,1.3+17*tt-G/2*tt*tt)}}}
+ else add(k,x,z)}
+let inPipes=false,pipeX=0,lastPipe=null;
+// basement: one chain of long pipes (rows here are exactly 30 apart, so gaps are 4 to 6), with jets and scenery pipes
+const decorPipe=z=>addPipe(pick([-4.4,4.4,-1.7,1.7]),z-rand(0,8),-.6,rand(14,24),false);
+function pipeRow(z){
+ if(!inPipes){inPipes=true;pipeX=0;const zs=secEdge(z,1)+3;lastPipe=addPipe(0,zs,.5,zs-(z-25),true);decorPipe(z);return}
+ const last=secAt(z-30)!=='b';
+ pipeX=clamp(pipeX+pick([-2.5,0,2.5]),-3.5,3.5);
+ const top=last?.5:pick([.5,1.1,1.7]),len=last?z-(secEdge(z,-1)-3):rand(24,26),p=addPipe(pipeX,z,top,len,true);
+ lastPipe.next=p;lastPipe=p;
+ for(let i=0;i<6;i++)add('treat',pipeX,z-3-i*3.5,top+.85);
+ if(!last&&Math.random()<.5)addJet(p,z-len*rand(.3,.55));
+ decorPipe(z);
+}
+// two counters per row, one lane always free; rows are 22 apart so there is room to change lanes
+function beltRow(z){const lanes=[-3,0,3].sort(()=>Math.random()-.5);
+ for(let i=0;i<2;i++){const len=rand(7,9),zr=z-i*3;addBelt(lanes[i],zr,len);if(Math.random()<.6)for(let j=0;j<3;j++)add('treat',lanes[i],zr-1.5-j*2.2,1.06+.85)}
+ for(let j=0;j<5;j++)add('treat',lanes[2],z-j*2.2,1.15)}
+function row(z){
+ const sec=secAt(z);
+ if(sec==='b'){pipeRow(z);return}
+ inPipes=false;
+ if(sec==='c'){beltRow(z);return}
+ const lanes=[-3,0,3].sort(()=>Math.random()-.5);
+ if(sec==='x'){if(Math.random()<.4)add(pick(LOW),lanes[0],z);treatLine(lanes[1],z);return}
+ rowN++;
+ if(P.forceN>0){P.forceN--;feature(P.force,lanes[2],z-8)} // an announcement asked for this
+ if(rowN%5===0){treatLine(lanes[0],z);return}             // breathing room: every 5th row is treats only
+ if(sec==='f'){freezerRow(z,lanes);return}
+ aisleRow(z,lanes,themeOf(Math.round(-z/CH)));
+}
+// pieces rows are built from
+const treatLine=(x,z,y=1.15)=>{for(let j=0;j<5;j++)add('treat',x,z-j*2.2,y)};
+function hopLine(x,z){add(pick(LOW),x,z);for(let j=0;j<5;j++){const dz=(j-2)*2.2;add('treat',x,z+dz,1.2+1.4*(1-(dz/5)**2))}}
+function rampRun(x,z,pizza){const vy=11+Math.max(P.S,16)*.12,S=Math.max(P.S,16),r=add('ramp',x,z);if(r&&pizza)r.grp.material=pizzaMat;
+ for(let i=1;i<=6;i++){const tt=i*.17;add('treat',x,z-RL/2-tt*S,RH+1.3+vy*tt-G/2*tt*tt)}}
+function railRun(z){const s=pick([-1,1]);for(let j=0;j<6;j++)add('treat',s*(RAIL_X-.1),z-j*2.6,2.7);
+ const box=Math.random()<.5;if(box)add('top',s*(HALF+.3),z-6.5,TOP_Y-.03);
+ for(let j=0;j<6;j++){const r=(j*2.6-6.5)/4;add('treat',s*GL[1].x,z-j*2.6,TOP_Y+.85+(box?Math.max(0,1*(1-r*r)):0))}}
+const obstacle=(x,z)=>add(Math.random()<.6?pick(LOW):pick(TALL),x,z+rand(-1,1));
+
+/* ---------- aisle themes: each normal aisle is one idea, introduced one at a time ---------- */
+const THEMES={
+ classic:{n:'Classic aisle'},
+ treats:{n:'Treat rush',tip:'Grab them all. Every 25 treats gives a life back'},
+ rails:{n:'Rail aisle',tip:'Jump by a shelf to grind, jump again for the top shelf'},
+ hops:{n:'Hop course',tip:'Jump the low stuff for the treats above it'},
+ carts:{n:'Cart convoy',tip:'Run into a rolling cart to get towed. Space to launch'},
+ spills:{n:'Spill zone',tip:'Milk speeds you up. Honey and marbles do not'},
+ vents:{n:'Updrafts',tip:'Roll over a floor vent for huge air. Trick time'},
+ pups:{n:'Dog pack',tip:'Land on a dog for a big bounce'},
+};
+const ORDER=['classic','carts','rails','vents','pups','hops','spills','treats']; // the fun extras come first
+let themeMap=new Map(),themeCount=0,rowN=0;const seenTheme=new Set();
+// first eight normal aisles introduce one theme each, after that a random theme that differs from the last
+function themeOf(k){if(k<3||secOf(k)!=='n')return'classic';if(!themeMap.has(k)){
+ const prev=themeMap.get(k-1);themeMap.set(k,themeCount<ORDER.length?ORDER[themeCount]:pick(ORDER.filter(x=>x!==prev)));themeCount++}return themeMap.get(k)}
+function aisleRow(z,L,th){
+ const ramp=Math.min(1,P.dist/3000);                       // 0 at the start, 1 after 3 km
+ const hazard=x=>{if(Math.random()<.45+ramp*.4)obstacle(x,z+rand(-2,2))};
+ switch(th){
+  case 'treats':treatLine(L[0],z);treatLine(L[1],z-4);hazard(L[2]);break;
+  case 'rails':railRun(z);obstacle(L[0],z);hazard(L[1]);break;
+  case 'hops':hopLine(L[0],z);hopLine(L[1],z-7);hazard(L[2]);break;
+  case 'carts':add('tow',L[0],z-8);treatLine(L[1],z);if(Math.random()<.5)add(pick(TALL),L[0],z-40);hazard(L[2]);break; // a tower ahead for the cart to smash
+  case 'spills':add('spill',L[0],z,0,pick(['milk','milk','honey','marbles']));obstacle(L[1],z-6);hazard(L[2]);break;
+  case 'vents':feature('vent',L[0],z);obstacle(L[1],z);break;
+  case 'pups':{add('pup',L[0],z-6);const two=Math.random()<.4;if(two)add('pup',L[2],z-16);treatLine(L[1],z);if(!two)hazard(L[2]);break}
+  default: // classic: a ramp run, or one or two obstacles with a hop line in a free lane
+   if(Math.random()<.22){rampRun(L[0],z);obstacle(L[1],z)}
+   else{const n=1+(Math.random()<.2+ramp*.5);for(let i=0;i<n;i++)obstacle(L[i],z);(Math.random()<.4?hopLine:treatLine)(L[2],z)}
+ }
+ // once more themes are unlocked, a second extra sometimes joins in (never in the same lane as the theme's own)
+ if(themeCount>3&&Math.random()<.25){const ex=['tow','vent','pup','spill'].filter(e=>e!=={carts:'tow',vents:'vent',pups:'pup',spills:'spill'}[th]);feature(pick(ex),L[2],z-14)}
+}
+function freezerRow(z,L){
+ if(rowN%2)addDoor(pick([-1,1]),z-rand(0,8));
+ if(Math.random()<.35)rampRun(L[0],z,true);else obstacle(L[0],z);
+ treatLine(L[1],z-3);
+}
+
+/* ---------- security guard on a mobility scooter ---------- */
+const guard=(()=>{const g=new T.Group(),navy=std(0x22306b),shirt=std(0x8fb8ff),skin=std(0xf0b48a),scoot=std(0xe4002b),amber=std(0xffa000);
+ mk(new T.BoxGeometry(1,.28,1.7),scoot,0,.36,0,g);
+ for(const x of[-.45,.45])for(const z of[-.7,.7])mk(gWheel,black,x,.15,z,g);
+ mk(new T.BoxGeometry(.12,1,.12),metal,0,.95,-.75,g).rotation.x=-.25;
+ mk(new T.CylinderGeometry(.04,.04,.8,8).rotateZ(Math.PI/2),black,0,1.42,-.88,g);
+ mk(new T.BoxGeometry(.6,.3,.4),wire,0,1.1,-1.05,g);
+ mk(new T.BoxGeometry(.6,.5,.7),navy,0,.75,.15,g);
+ mk(new T.BoxGeometry(.75,.85,.5),shirt,0,1.35,.3,g);
+ mk(new T.SphereGeometry(.34,14,10),shirt,0,1.2,.1,g);
+ for(const s of[-1,1])mk(new T.BoxGeometry(.16,.16,.75),shirt,s*.4,1.45,-.25,g).rotation.x=.35;
+ mk(new T.SphereGeometry(.25,14,10),skin,0,1.98,.25,g);
+ mk(new T.CylinderGeometry(.27,.27,.14,14),navy,0,2.2,.25,g);mk(new T.BoxGeometry(.32,.03,.2),navy,0,2.15,.02,g);
+ mk(new T.CylinderGeometry(.02,.02,1.2,6),metal,.35,1.2,.8,g);const bea=mk(new T.SphereGeometry(.12,10,8),amber,.35,1.85,.8,g);
+ g.visible=false;scene.add(g);return{g,bea}})();
+
+/* ---------- boss: the Scrub-o-tron 3000 floor scrubber ---------- */
+const boss=(()=>{const g=new T.Group(),body=std(0xffc400),dark=std(0x2a2a33),blue=std(0x1f6fd1),bump=std(0xe4002b),bea=std(0xff6a00);
+ mk(new T.BoxGeometry(6,2.1,6.4),body,0,1.35,0,g);
+ mk(new T.BoxGeometry(3.4,.9,2.4),dark,0,2.85,-1.6,g);
+ mk(new T.BoxGeometry(6.4,.3,6.6),dark,0,.38,0,g);
+ const brushes=[-1.5,1.5].map(x=>mk(new T.CylinderGeometry(.55,.55,2.7,14).rotateZ(Math.PI/2),blue,x,.55,-3.4,g));
+ const bumper=mk(new T.BoxGeometry(6.3,.75,.5),bump,0,.75,3.35,g);
+ const dec=new T.Mesh(new T.PlaneGeometry(3.2,1),new T.MeshBasicMaterial({map:bossTex}));dec.position.set(0,1.55,3.21);g.add(dec);
+ for(const s of[-1,1]){mk(new T.CylinderGeometry(.08,.08,6.2,10).rotateX(Math.PI/2),railMat,s*3.4,1.85,0,g);for(const z of[-2.5,0,2.5])mk(gBracket,railMat,s*3.2,1.85,z,g);
+  mk(new T.CylinderGeometry(.5,.5,.4,16).rotateZ(Math.PI/2),dark,s*3.05,.5,2,g);
+  mk(new T.BoxGeometry(.9,.32,.06),lightMat,s*1.3,2.25,3.22,g).rotation.z=s*.25;mk(new T.BoxGeometry(.28,.24,.06),dark,s*1.15,2.2,3.25,g)}
+ const beacon=mk(new T.SphereGeometry(.28,12,10),bea,0,3.45,-1.6,g);
+ g.visible=false;scene.add(g);return{g,brushes,bumper,beacon,on:false,done:false,hp:3,gap:40,ph:'charge',pt:0,drop:0,rails:[]}})();
+
+/* ---------- boss 2: Forklift Fury (swerves between lanes, drops pallets; hit its counterweight) ---------- */
+const forkTex=tex(512,160,(g,w,h)=>{g.fillStyle='#1a1a1a';g.fillRect(0,0,w,h);g.fillStyle='#ff7a00';g.textAlign='center';g.font='70px '+IMP;g.fillText('FORKLIFT FURY',w/2,90,w-30);g.fillStyle='#fff';g.font='30px '+IMP;g.fillText('NO DOGS BEYOND THIS POINT',w/2,135,w-40)});
+const forklift=(()=>{const g=new T.Group(),body=std(0xff7a00),dark=std(0x2a2a33),cw=std(0x3d3a52),yel=std(0xffd23f),skin=std(0xf0b48a),bea=std(0xff3300);
+ mk(new T.BoxGeometry(2.1,1.1,3),body,0,.95,0,g);
+ const bumper=mk(new T.BoxGeometry(2.2,1.05,.7),cw,0,.95,1.75,g);
+ const dec=new T.Mesh(new T.PlaneGeometry(2,.62),new T.MeshBasicMaterial({map:forkTex}));dec.position.set(0,.95,2.11);g.add(dec);
+ for(const x of[-.95,.95])for(const z of[-1,1.1])mk(new T.CylinderGeometry(.42,.42,.35,14).rotateZ(Math.PI/2),dark,x,.42,z,g);
+ for(const x of[-.9,.9])for(const z of[-.6,1])mk(new T.BoxGeometry(.1,1.45,.1),dark,x,2.2,z,g);
+ mk(new T.BoxGeometry(2.1,.12,1.9),body,0,2.95,.2,g);
+ mk(new T.BoxGeometry(.6,.7,.45),std(0x2b59ff),0,1.85,.35,g);mk(new T.SphereGeometry(.24,12,10),skin,0,2.38,.35,g);
+ mk(new T.SphereGeometry(.27,12,8,0,TAU,0,Math.PI/2),yel,0,2.5,.35,g);
+ for(const x of[-.6,.6])mk(new T.BoxGeometry(.14,3.2,.14),dark,x,1.6,-1.65,g);
+ for(const x of[-.45,.45])mk(new T.BoxGeometry(.16,.08,1.5),dark,x,.55,-2.4,g);
+ mk(new T.BoxGeometry(1.4,.7,1.1),std(0xc79a63),0,.95,-2.4,g);
+ const beacon=mk(new T.SphereGeometry(.2,10,8),bea,0,3.15,.2,g);
+ g.visible=false;scene.add(g);return{g,bumper,beacon,spin:[]}})();
+
+/* ---------- boss 3: Bargain Bear (bouncing inflatable mascot, throws beach balls; stomp its head on the squash) ---------- */
+const bballTex=tex(256,128,(g,w,h)=>{const c=['#ff2e88','#ffffff','#2b59ff','#ffd23f','#a6ff00','#ffffff'];c.forEach((col,i)=>{g.fillStyle=col;g.fillRect(i*w/6,0,w/6+1,h)})});
+const gBBall=new T.SphereGeometry(.6,18,12),bballMat=std(0xffffff,{map:bballTex});
+const bear=(()=>{const g=new T.Group(),fur=std(0x13c4ff),belly=std(0xfff36b),dark=std(0x2a1030),bow=std(0xff2e88);
+ mk(new T.SphereGeometry(.95,20,14),fur,0,.95,0,g).scale.set(1.05,1,1);
+ mk(new T.SphereGeometry(.6,16,12),belly,0,.9,.48,g).scale.set(1,1.1,.6);
+ const head=new T.Group();head.position.y=2.15;g.add(head);mk(new T.SphereGeometry(.62,18,14),fur,0,0,0,head);
+ for(const s of[-1,1]){mk(new T.SphereGeometry(.22,10,8),fur,s*.45,.45,0,head);mk(new T.SphereGeometry(.12,8,6),belly,s*.45,.45,.12,head);
+  mk(new T.SphereGeometry(.08,8,6),dark,s*.2,.1,.55,head);mk(new T.BoxGeometry(.18,.04,.04),dark,s*.2,.24,.54,head).rotation.z=s*.4;
+  mk(new T.SphereGeometry(.34,12,10),fur,s*1.02,1.2,.05,g);mk(new T.SphereGeometry(.36,12,10),fur,s*.5,.18,.2,g);
+  const bt=mk(new T.ConeGeometry(.17,.3,4),bow,s*.17,1.62,.62,g);bt.rotation.z=s*Math.PI/2}
+ mk(new T.SphereGeometry(.21,12,10),belly,0,-.13,.52,head).scale.set(1.2,.85,1);mk(new T.SphereGeometry(.07,8,6),dark,0,-.08,.72,head);
+ g.visible=false;scene.add(g);return{g,spin:[]}})();
+
+// every boss runs the same chase: charge ahead and drop things, then brake so you can catch up and hit it
+const BOSSES=[
+ {id:'scrubber',name:'Scrub-o-tron 3000!',short:'Scrubber',tip:'Jump into its bumper or stomp it. 3 hits!',w:3.3,top:2.5,m:{g:boss.g,bumper:boss.bumper,beacon:boss.beacon,spin:boss.brushes},
+  hurt:'Scrubbed!',down:'Scrubber down!',brake:'Bumper exposed!',dropT:[.9,1.4],drop:(x,z)=>Math.random()<.5?add('cone',x,z):add('spill',x,z,0,'suds')},
+ {id:'forklift',name:'Forklift Fury!',short:'Forklift',tip:'It swerves and drops pallets. Jump into its back. 3 hits!',w:1.6,top:3,m:forklift,swerve:true,
+  hurt:'Forked!',down:'Forklift totaled!',brake:'It stalled!',dropT:[1.3,1.9],drop:(x,z)=>add(Math.random()<.6?'tower':'crate',boss.x,z)},
+ {id:'bear',name:'Bargain Bear!',short:'Bear',tip:'Stomp its head when it squashes down. 3 hits!',w:1.9,top:2.75,m:bear,bounce:true,
+  hurt:'Bear hug!',down:'Bear deflated!',brake:'It is getting tired!',dropT:[1,1.6],drop:(x,z)=>add('bball',x,z)},
+];
+let bossN=0;
+
+/* ---------- the store manager (cutscene target) and his props ---------- */
+const manager=(()=>{const g=new T.Group(),shirt=std(0xf4f4f0),pants=std(0x3a3f4a),tie=std(0xe4002b),skin=std(0xf0b48a),hair=std(0x5a3a22),dark=std(0x1b1020),badge=std(0xffd21f),clip=std(0x8a5a2b);
+ for(const s of[-1,1]){mk(new T.BoxGeometry(.26,.9,.3),pants,s*.16,.45,0,g);mk(new T.BoxGeometry(.28,.12,.42),dark,s*.16,.06,.05,g)}
+ mk(new T.BoxGeometry(.7,.8,.42),shirt,0,1.3,0,g);mk(new T.SphereGeometry(.36,14,10),shirt,0,1.12,.04,g).scale.set(1,.8,.85);
+ mk(new T.BoxGeometry(.1,.55,.04),tie,0,1.32,.23,g);mk(new T.BoxGeometry(.2,.1,.03),badge,.2,1.52,.22,g);
+ const head=new T.Group();head.position.y=1.92;g.add(head);mk(new T.SphereGeometry(.26,16,12),skin,0,0,0,head);
+ for(const s of[-1,1]){mk(new T.SphereGeometry(.1,8,6),hair,s*.22,-.02,-.02,head);mk(new T.BoxGeometry(.13,.035,.04),dark,s*.1,.11,.23,head).rotation.z=s*.35;
+  mk(new T.BoxGeometry(.11,.08,.02),lightMat,s*.1,.03,.245,head);mk(new T.SphereGeometry(.028,6,5),dark,s*.09,.03,.26,head)}
+ mk(new T.BoxGeometry(.24,.06,.06),hair,0,-.08,.24,head);mk(new T.BoxGeometry(.12,.03,.02),dark,0,-.15,.24,head);
+ const arms=[-1,1].map(s=>{const a=new T.Group();a.position.set(s*.42,1.62,0);g.add(a);mk(new T.BoxGeometry(.16,.6,.18),shirt,0,-.3,0,a);mk(new T.SphereGeometry(.09,8,6),skin,0,-.62,0,a);return a});
+ const cb=new T.Group();cb.position.set(0,-.55,.15);arms[1].add(cb);mk(new T.BoxGeometry(.3,.4,.03),clip,0,0,0,cb);mk(new T.BoxGeometry(.26,.32,.01),lightMat,0,-.02,.02,cb);
+ g.visible=false;scene.add(g);return{g,head,arms}})();
+// the "package" is only ever shown as a pixelated CENSORED block
+const censorTex=tex(128,128,(g,w)=>{for(let y=0;y<w;y+=16)for(let x=0;x<w;x+=16){g.fillStyle=pick(['#6b4a2b','#8a6239','#a8835a','#c9a77c','#e8c9a0']);g.fillRect(x,y,16,16)}g.fillStyle='#000';g.fillRect(0,48,w,32);g.fillStyle='#fff';g.font='bold 21px Arial,sans-serif';g.textAlign='center';g.fillText('CENSORED',w/2,71,w-8)});
+const pkg=new T.Mesh(new T.BoxGeometry(.5,.5,.5),new T.MeshBasicMaterial({map:censorTex}));pkg.visible=false;scene.add(pkg);
+const cineRamp=mk(gRamp,rampMat);cineRamp.visible=false;scene.add(cineRamp);
+
+/* ---------- state ---------- */
+const P={};let state='title',t=0,last=0,shake=0,pileOn=false,best=0,jumpBuf=0,muted=false,overShown=false,rideH=0;
+const keys={};
+const TR={flip:{n:'Kickflip',d:.42,pts:100},spin:{n:'360 Pup Spin',d:.5,pts:150},back:{n:'Backflip',d:.62,pts:250}};
+const HYPE=['Sick!','Rad!','Good boy!','Pawsome!','Tubular!','Woof!','Clean!','Gnarly!'];
+const HINT=coarse?'Jump, then Flip, Spin or Back in the air':'Space to jump · J K L for tricks';
+
+let ac=null;
+function snd(f,d=.1,type='square',v=.05,slide=1,delay=0){if(!ac||muted)return;const t0=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f*slide,t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(1e-4,t0+d);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d+.02)}
+/* ---------- music: the soundtrack loops; its filter, level and speed follow the action ---------- */
+let mus=null;const musBuf=fetch('audio/soundtrack.wav').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+function musicStart(){if(mus||!ac)return;mus={};
+ musBuf.then(b=>b&&ac.decodeAudioData(b)).then(buf=>{if(!buf)return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=buf;s.loop=true;f.type='lowpass';f.frequency.value=900;g.gain.value=0;s.connect(f);f.connect(g);g.connect(ac.destination);s.start();Object.assign(mus,{s,f,g,key:''})}).catch(()=>{})}
+function musicMix(){if(!mus||!mus.g)return;const sec=state==='surf'?secAt(P.z):'';
+ let cut=20000,gain=.55,rate=1;
+ if(state==='intro'||state==='knock')cut=900;                       // muffled until the surf starts
+ else if(state==='over'){cut=350;gain=.3;rate=.92}
+ else if(state==='cine'){cut=cine.q?1400:5000;gain=.4;rate=cine.q?.82:1} // ducked; slow-mo prompts drag the tape
+ else if(sec==='b')cut=750;                                           // underground: the store is upstairs
+ else if(boss.on)rate=1.05;
+ if(muted)gain=0;
+ const key=cut+'|'+gain+'|'+rate;if(key===mus.key)return;mus.key=key;const n=ac.currentTime;
+ mus.f.frequency.setTargetAtTime(cut,n,.12);mus.g.gain.setTargetAtTime(gain,n,.15);mus.s.playbackRate.setTargetAtTime(rate,n,.1)}
+const woof=()=>{snd(260,.12,'sawtooth',.08,.55);snd(240,.14,'sawtooth',.08,.5,.17)};
+
+const bs='<rect x="8" y="8" width="24" height="6"/><circle cx="8" cy="7" r="5"/><circle cx="8" cy="15" r="5"/><circle cx="32" cy="7" r="5"/><circle cx="32" cy="15" r="5"/>';
+const BONE=`<svg viewBox="-3 -3 46 28" aria-hidden="true"><g fill="#1a1a1a" stroke="#1a1a1a" stroke-width="5">${bs}</g><g fill="#e8b27a">${bs}</g></svg>`;
+const shown={};const setT=(id,v)=>{if(shown[id]!==v){shown[id]=v;$(id).textContent=v}};
+function hud(){$('lives').innerHTML=[0,1,2].map(i=>`<span class="${i<P.lives?'':'lost'}">${BONE}</span>`).join('');$('lives').setAttribute('aria-label',P.lives+' lives')}
+const aisleNo=()=>5+Math.max(0,Math.floor((-P.z-12)/CH));
+// minor popups (bumps, spills, mid-air trick names) never cover a big one that is still on screen
+let popT=-9;
+function popup(main,sub='',cls='',minor=false){if(minor&&t-popT<.9)return;if(!minor)popT=t;for(const[id,txt]of[['pop',main],['sub',sub]]){const e=$(id);e.textContent=txt;e.className='';void e.offsetWidth;e.className='show '+cls}}
+
+function reset(){
+ for(const o of objs)drop(o);objs=[];nextZ=PILE_Z-48;inPipes=false;
+ Object.assign(P,{x:0,y:0,z:0,vx:0,vy:0,S:0,grounded:true,onRamp:null,invuln:0,stun:0,lives:3,score:0,treats:0,dist:0,combo:1,air:[],trick:null,queue:null,squash:0,timer:0,roll:0,trailT:0,
+  gs:null,gp:0,gT:0,gcd:0,mom:0,bal:0,balV:0,hop:null,qte:null,pipes:0,offer:0,offerWait:0,nextCine:30,streak:0,floored:0,ck:-1,tow:null,towT:0,boost:0,wob:0,guard:40,whT:0,annT:8,force:null,forceN:0,secA:'n'});
+ rideH=0;board.visible=false;board.rotation.set(0,0,0);carpet.visible=false;aSign.visible=true;pivot.rotation.set(0,0,0);dog.d.visible=true;
+ for(const b of pile){b.p.copy(b.home);b.v.set(0,0,0)}pileOn=false;drawBalls(pileMesh,pile);
+ for(const b of trail){b.p.set(0,-20,0);b.v.set(0,0,0)}
+ ann=null;$('ann').hidden=true;$('qte').hidden=true;bossOff();
+ cine=null;for(const id of['offer','cq','ct'])$(id).hidden=true;document.body.classList.remove('cine');scene.add(pkg);manager.g.visible=cineRamp.visible=pkg.visible=false;boss.done=false;guard.g.visible=false;
+ themeMap=new Map();themeCount=0;rowN=0;seenTheme.clear();
+ for(const c of chunks)c.k=-1;chunks.forEach(placeChunk);overShown=false;hud();
+}
+function start(){
+ if(state==='intro'||state==='knock'||state==='surf'||(state==='over'&&!overShown))return;
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();musicStart()}catch(e){}
+ $('title').hidden=$('over').hidden=true;reset();state='intro';woof();
+}
+function startKnock(){
+ state='knock';P.timer=0;aSign.visible=false;board.visible=true;carpet.visible=true;rideH=RIDE;P.y=-RIDE;P.vy=8;P.grounded=false;pileOn=true;shake=.4;
+ for(const b of pile)b.v.set(b.p.x*rand(.8,2.6)+rand(-1.5,1.5),rand(3,10),-rand(5,19));
+ popup('Clean-up on aisle 5!');snd(90,.5,'sawtooth',.1,.4);woof();
+}
+function launch(vy){P.vy=vy;P.grounded=false;P.onRamp=null}
+const chain=()=>P.air.map(a=>a.n).join(' + ');
+
+/* ---------- grinding: shelf rails and tops (by side), plus pipes, belts and the scrubber's rails (objects) ---------- */
+const shelfSurf=(l,side)=>({n:GL[l].n,x:side*GL[l].x,y:GL[l].y,pts:GL[l].pts,jump:GL[l].jump,on:GL[l].on,side,top:l===1});
+const objSurf=o=>({n:o.gn,x:o.x,y:o.gy,pts:o.gpts,jump:o.kind==='brail'?13:11.5,on:z=>!o.dead&&Math.abs(z-o.z)<o.len/2,obj:o,side:o.kind==='brail'?Math.sign(o.x):0});
+// the surface (if any) that catches a falling board
+function grindCatch(){if(P.vy>0||P.gcd>0)return null;
+ // chain pipes catch you at any x: the basement always pulls you onto the pipe path
+ for(const o of objs)if(o.gy&&!o.dead&&(o.chain||Math.abs(P.x-o.x)<o.cw)&&Math.abs(P.z-o.z)<o.len/2){const gy=o.gy-RIDE;if(P.y<gy+.5&&P.y>gy-.45)return objSurf(o)}
+ if(Math.abs(P.x)>3.9)for(const l of[1,0]){const g=GL[l],gy=g.y-RIDE;if(g.on(P.z)&&P.y<gy+.5&&P.y>gy-.45)return shelfSurf(l,Math.sign(P.x))}
+ return null}
+function startGrind(s){
+ if(P.trick){if(P.trick.t/P.trick.d<.82)return;P.air.push(TR[P.trick.k]);P.trick=null}
+ P.queue=null;P.gs=s;P.gp=0;P.gT=0;P.vy=0;P.y=s.y-RIDE;P.grounded=false;P.onRamp=null;P.squash=.6;emit(10,1.2);carpet.visible=false;
+ const hopped=P.hop;P.hop=null;
+ if(s.obj&&s.obj.kind==='pipe'&&!hopped){P.bal=0;P.balV=0}
+ if(!hopped)popup(s.n+'!',P.air.length?chain()+' +':'');snd(s.top?1100:900,.12,'square',.04,.5);ev('grind');if(s.top)ev('top');
+}
+const addMom=v=>{P.mom=Math.min(14,P.mom+v)};
+function endGrind(vy){P.air.push({n:P.gs.n,pts:Math.round(P.gp)});P.gs=null;P.gcd=.45;launch(vy)}
+function grind(dt,steer){
+ const s=P.gs,o=s.obj;
+ P.x+=(s.x-P.x)*(1-Math.exp(-dt*20));P.vx=0;P.y=s.y-RIDE;P.gp+=dt*(160+P.S*4)*s.pts;P.gT+=dt;addMom(dt*2.6);
+ if((P.trailT-=dt)<=0){P.trailT=.07;snd(rand(150,260),.06,'sawtooth',.025,.7)}
+ for(let i=0;i<3;i++)spark();
+ if(o&&o.kind==='pipe'){pipeGrind(dt,steer,o,s);return}
+ if(o&&o.kind==='belt'&&!o.scanned&&P.z<o.z-o.len/2+1.2){o.scanned=1;const b=200*P.combo;P.score+=b;popup('Beep! Scanned','+'+b);snd(1800,.12,'square',.05,1);snd(2400,.1,'square',.05,1,.12);ev('scan')}
+ if(jumpBuf>0){jumpBuf=0;endGrind(s.jump);snd(300,.16,'triangle',.07,2.2);popup(chain())}
+ else if(s.side&&steer===-s.side){endGrind(3);P.vx=-s.side*6;popup(chain())}
+ else if(!s.on(P.z-1)||(o&&o.kind==='brail'&&P.gT>4)){endGrind(3);popup(chain())}
+}
+/* ---------- basement pipe mini-game: keep your balance, hit the prompt to hop to the next pipe ---------- */
+// balance is an unstable lean (needle); tuned offline: an attentive player holds it, idling drifts off within a few pipes
+const BAL={inst:1.5,amp:2.2,push:4,damp:2.6,jet:1.7};
+const QK={L:['J','◀','Flip'],U:['K','▲','Spin'],R:['L','▶','Back']};
+function pipeGrind(dt,steer,o,s){
+ jumpBuf=0; // no free jumps down here: the prompt does the hopping
+ const lvl=Math.min(1.3,1+P.pipes*.06),n=Math.sin(t*1.7+o.seed)*.6+Math.sin(t*3.1+o.seed*2)*.4;
+ P.balV+=(P.bal*BAL.inst+n*BAL.amp*lvl+steer*BAL.push)*dt;P.balV*=Math.exp(-dt*BAL.damp);P.bal+=P.balV*dt;
+ if(Math.abs(P.bal)<.25)P.gp+=dt*120;
+ if(Math.abs(P.bal)>=1)return pipeFall('Lost balance!');
+ const left=(P.z-(o.z-o.len/2))/P.S; // seconds until this pipe ends
+ if(o.next&&!P.qte&&left<1.15){const dx=o.next.x-o.x;qteStart(Math.abs(dx)<.5?'U':dx<0?'L':'R')}
+ if(P.qte)$('qteFill').style.width=Math.max(0,left/1.15*100)+'%';
+ if(!s.on(P.z-1)){
+  if(!o.next){endGrind(3);popup(chain())}
+  else if(P.qte&&P.qte.ok)pipeHop(o,o.next);
+  else pipeFall(P.qte&&P.qte.bad?'Wrong pipe!':'Too slow!')}
+}
+function qteStart(dir){P.qte={dir,ok:false,bad:false};const k=QK[dir];$('qteK').textContent=coarse?k[2]:k[0];$('qteA').textContent=k[1];$('qte').className='';$('qte').hidden=false;snd(1400,.08,'square',.04,1)}
+function qteEnd(){P.qte=null;$('qte').hidden=true}
+// returns true if the key press was used by the prompt
+function qteInput(dir){const q=P.qte;if(!q||q.ok||q.bad)return false;
+ if(dir===q.dir){q.ok=true;$('qte').className='ok';snd(1500,.1,'square',.05,1.3)}else{q.bad=true;$('qte').className='bad';snd(160,.25,'sawtooth',.06,.6)}return true}
+function pipeHop(o,n){
+ P.gs=null;P.gcd=0;qteEnd(); // each pipe pays out on the switch, so a long chain does not multiply into one huge landing
+ const T=(Math.max(0,(o.z-o.len/2)-(n.z+n.len/2))+1.6)/P.S;
+ launch(Math.max(2,(n.gy-o.gy+G/2*T*T)/T));P.hop={x0:P.x,x1:n.x,t:0,T};P.bal*=.7;P.balV*=.3;P.pipes++;
+ P.combo=Math.min(9,P.combo+1);addMom(1);const b=Math.round(P.gp)+150*P.combo;P.score+=b;popup('Switch!','+'+b+'  ×'+P.combo);snd(700,.12,'triangle',.06,1.6);
+}
+// trick keys double as the pipe-switch keys: J/Flip = left, K/Spin = straight, L/Back = right
+const action=k=>{if(!qteInput({flip:'L',spin:'U',back:'R'}[k]))trick(k)};
+function pipeFall(msg){P.air=[];P.gs=null;P.gcd=99;P.hop=null;qteEnd();launch(2);P.vx=(Math.sign(P.bal)||1)*5;popup(msg,'','bad');snd(220,.5,'sawtooth',.06,.4)}
+function trick(k){if(state!=='surf'||P.grounded||P.gs||P.stun>0||P.hop||secAt(P.z)==='b')return;if(!P.trick){P.trick={k,t:0,d:TR[k].d};snd(500,.12,'triangle',.05,1.8)}else if(!P.queue)P.queue=k}
+function land(){
+ P.y=0;P.vy=0;P.grounded=true;P.squash=1;emit(6,1.4);carpet.visible=true;
+ let bail=false;if(P.trick){const p=P.trick.t/P.trick.d;if(p>.82)P.air.push(TR[P.trick.k]);else if(p>.15)bail=true;P.trick=null}P.queue=null;
+ if(bail){P.combo=1;P.stun=.6;P.S*=.6;P.mom*=.5;P.air=[];shake=.35;popup('Bailed!','Finish the trick before you land','bad');snd(150,.3,'sawtooth',.08,.5);return}
+ if(P.air.length){const pts=P.air.reduce((s,a)=>s+a.pts,0)*P.air.length*P.combo;P.score+=pts;P.guard+=Math.min(15,pts/150);
+  popup('+'+pts,pick(HYPE)+(P.combo>1?'  ×'+P.combo:''));P.combo=Math.min(9,P.combo+1);
+  [660,880,1320].forEach((f,i)=>snd(f,.09,'square',.045,1,i*.08));addMom(.8*P.air.length);ev('land')}
+ P.air=[];
+}
+
+/* ---------- getting hurt ---------- */
+function hurt(msg){if(P.tow)release(false,false);P.mom=0;P.lives--;P.invuln=1.8;P.S*=.45;P.combo=1;P.air=[];P.trick=P.queue=null;P.gs=null;P.guard-=12;shake=.7;
+ snd(110,.45,'sawtooth',.12,.35);snd(70,.5,'square',.08,.5,.05);hud();
+ const lost=P.streak>=10;P.streak=0;
+ if(P.lives<=0)gameOver();else popup(msg,P.lives+(P.lives>1?' lives':' life')+' left'+(lost?' · streak lost':''),'bad')}
+function knock(o){o.dead=true;if(o.mk)for(const m of o.mk)m.visible=false;o.vel=new T.Vector3(rand(-3,3)+(o.x-P.x)*2,rand(6,10),-(P.S+rand(4,10)));o.spin=new T.Vector3(rand(-8,8),0,rand(-8,8))}
+function crash(o){if(P.invuln>0)return;knock(o);hurt(pick(['Oof!','Aisle crash!','Oops!','Bad dog!']))}
+function busted(){hurt('Busted by security!');P.guard=30}
+// fell into the basement: a forklift puts you back on the nearest pipe ahead
+function pitFall(){
+ hurt('Into the basement!');if(state!=='surf')return;
+ let b=null,bd=1e9;for(const o of objs)if(o.chain&&o.z-o.len/2<P.z-3){const d=Math.abs(o.z-(P.z-10));if(d<bd){bd=d;b=o}}
+ P.vx=0;P.invuln=2.2;P.gcd=0;P.hop=null;qteEnd();
+ if(b){P.x=b.x;P.z=Math.min(P.z-3,b.z+b.len/2-1);startGrind(objSurf(b))}else{P.z=secEdge(P.z,-1)-2;P.x=0;P.y=0;P.vy=0;P.grounded=true}
+ popup('Forklift rescue!',P.lives+(P.lives>1?' lives':' life')+' left','bad');
+}
+function collect(o){o.dead=true;o.grp.visible=false;P.treats++;P.streak++;if(P.streak===P.nextCine-10)popup('Treat streak!','10 more without a hit','',true);if(P.streak===P.nextCine){P.offerWait=1.6;popup('Special ready!','Watch for the manager');snd(523,.12,'square',.05,1);snd(659,.12,'square',.05,1,.1);snd(784,.12,'square',.05,1,.2);snd(1047,.3,'square',.05,1,.3)}P.score+=50;P.guard+=.4;snd(1200,.07,'square',.04,1.6);ev('treat');
+ if(P.treats%25===0&&P.lives<3){P.lives++;hud();popup('Extra life!','25 treats. Good boy.')}}
+
+/* ---------- aisle extras ---------- */
+function spill(o,dt){const ty=o.type,first=!o.hit;o.hit=1;
+ if(ty==='milk'){P.boost=1.6;if(first){popup('Milk boost!','','',true);snd(600,.25,'triangle',.06,2)}}
+ else if(ty==='marbles'){P.vx+=rand(-1,1)*70*dt;P.wob=.6;if(first){popup('Marbles!','','bad',true);snd(900,.3,'square',.03,.5)}}
+ else{P.S*=Math.exp(-dt*(ty==='honey'?2.4:1.4));if(first)popup(ty==='honey'?'Sticky honey!':'Soap suds!','','bad',true)}}
+function jetHit(){if(P.gs)endGrind(7);else launch(7);const s=Math.random()<.5?-1:1;P.x+=s*1.2;P.vx=s*11;popup('Water jet!','','bad');snd(300,.4,'sawtooth',.05,.3)}
+function grab(o){P.tow=o;o.spd=0;P.towT=3.5;popup('Cart tow!',coarse?'Tap Jump to launch':'Space to launch');snd(400,.2,'square',.05,1.5);ev('tow')}
+function release(big,doLaunch=true){const o=P.tow;if(!o)return;P.tow=null;o.dead=true;o.spd=P.S+5;
+ if(doLaunch)launch(big?14:6);if(big){P.air.push({n:'Cart launch',pts:300});addMom(2);popup('Cart launch!');snd(200,.3,'sawtooth',.06,3)}}
+function smash(o){knock(o);P.score+=100;popup('Cart smash!','+100','',true);snd(160,.2,'square',.06,.6);ev('smash')}
+function pupHit(o,fb){
+ if(P.vy<0&&fb>1.9&&fb<3.3){P.vy=13;P.grounded=false;P.air.push({n:'Pup bounce',pts:150});popup('Pup bounce!',chain());o.sq=1;snd(500,.2,'square',.05,2);woof();ev('pup')}
+ else if(fb<1.9&&!o.bumped){o.bumped=1;P.vx=(Math.sign(P.x-o.x)||1)*9;P.S*=.85;popup('Bump!','','',true);snd(200,.1,'square',.05,.8)}}
+
+/* ---------- store announcements: timed challenges ---------- */
+let ann=null;
+// [text, event, goal, seconds, avoid (event fails it), row feature to spawn]
+const ANNS=[['Grind 3 rails or pipes','grind',3,20],['Grab 12 treats','treat',12,16],['Land 3 trick combos','land',3,20],['Land a backflip','back',1,15],['Get up on the top shelf','top',1,22],
+ ['Diet aisle: no treats for 10 seconds','treat',0,10,1],['Bounce off 2 dogs','pup',2,25,0,'pup'],['Tow a shopping cart','tow',1,20,0,'tow'],['Smash 2 things with a cart','smash',2,28,0,'tow'],['Ride an air-con updraft','vent',1,18,0,'vent']];
+function startAnn(){const[txt,e,goal,T,avoid,force]=pick(ANNS);ann={txt,e,goal,T,T0:T,avoid,n:0};if(force){P.force=force;P.forceN=3}
+ $('ann').hidden=false;annText();snd(880,.35,'sine',.06,1);snd(698,.5,'sine',.06,1,.35)}
+function annText(){$('annT').textContent=ann.txt+(ann.goal>1?` (${ann.n}/${ann.goal})`:'')}
+function ev(e){if(!ann||ann.e!==e)return;if(ann.avoid)return annDone(false);if(++ann.n>=ann.goal)annDone(true);else annText()}
+function annDone(ok){ann=null;$('ann').hidden=true;P.annT=rand(10,16);P.force=null;P.forceN=0;
+ if(ok){P.score+=1500;P.guard+=15;popup('Challenge complete!','+1500');[880,1100,1320,1760].forEach((f,i)=>snd(f,.12,'square',.04,1,i*.09))}
+ else popup('Challenge failed','','bad')}
+
+/* ---------- boss fight ---------- */
+function bossHud(){$('bossHp').textContent='■'.repeat(boss.hp)+'□'.repeat(3-boss.hp)}
+function bossStart(){const b=boss.b=BOSSES[bossN++%BOSSES.length];
+ Object.assign(boss,{on:true,hp:3,gap:45,ph:'charge',pt:3,drop:1,x:0,tx:0,sw:1.5});b.m.g.visible=true;b.m.g.scale.set(1,1,1);
+ boss.rails=b.id==='scrubber'?[-1,1].map(s=>put(new T.Group(),{kind:'brail',x:s*3.4,z:P.z-45,len:6.2,hw:.2,hd:3,h:0,gy:1.93,cw:.8,gn:'Scrubber grind',gpts:1.6})):[];
+ $('bossName').textContent=b.short;$('bossTag').hidden=false;bossHud();popup(b.name,b.tip);snd(70,1,'sawtooth',.12,.5)}
+function bossOff(msg){boss.on=false;for(const b of BOSSES)b.m.g.visible=false;for(const r of boss.rails){r.dead=true;r.grp.position.z=1e9}boss.rails=[];
+ if(P.gs&&P.gs.obj&&P.gs.obj.kind==='brail')endGrind(3);$('bossTag').hidden=true;if(msg)popup(msg)}
+function bossHit(name){boss.hp--;bossHud();P.vy=12;P.grounded=false;P.onRamp=null;P.air.push({n:name,pts:600});popup(name,boss.hp?boss.hp+' to go':'');shake=.6;
+ snd(160,.3,'square',.1,.5);snd(90,.4,'sawtooth',.08,.5,.05);boss.ph='charge';boss.pt=rand(2,3);boss.gap=Math.max(boss.gap,5.5);
+ if(!boss.hp){const bz=P.z-boss.gap;for(const b of trail){b.p.set(boss.x+rand(-3,3),rand(.5,2.5),bz+rand(-3,3));b.v.set(rand(-6,6),rand(4,14),rand(-8,4)-P.S*.3)}
+  P.score+=5000;P.guard+=30;addMom(4);boss.done=true;const d=boss.b.down;bossOff();popup(d,'+5000');[523,659,784,1047].forEach((f,i)=>snd(f,.2,'square',.05,1,i*.12))}}
+function bossUpdate(dt){
+ if(secAt(P.z)!=='x'){if(boss.on)bossOff('It got away…');boss.done=false;return}
+ if(!boss.on){if(!boss.done)bossStart();return}
+ const b=boss.b,m=b.m,riding=P.gs&&P.gs.obj&&P.gs.obj.kind==='brail',fb=P.y+RIDE;
+ // the bear bounces: it is only low enough to stomp while squashed on the floor
+ let by=0,top=b.top;if(b.bounce){by=Math.abs(Math.sin(t*3.2))*2.2;const low=by<.35;m.g.scale.y+=((low?.75:1)-m.g.scale.y)*.4;top=by+2.75*m.g.scale.y}
+ if(b.swerve&&boss.ph==='charge'&&(boss.sw-=dt)<=0){boss.sw=rand(1.2,2);boss.tx=pick([-3,0,3])}
+ boss.x+=(boss.tx-boss.x)*(1-Math.exp(-dt*2.5));
+ const cx=Math.abs(P.x-boss.x)<b.w,over=!P.grounded&&cx&&Math.abs(boss.gap)<4.5;
+ if(!riding&&!over){boss.pt-=dt;
+  if(boss.ph==='charge'){boss.gap+=(24-boss.gap)*(1-Math.exp(-dt*1.2));
+   if((boss.drop-=dt)<=0){boss.drop=rand(b.dropT[0],b.dropT[1]);b.drop(pick([-3,0,3]),P.z-boss.gap+4)}
+   if(boss.pt<=0){boss.ph='brake';boss.pt=5;popup(b.brake,b.bounce?'Stomp its head!':'Jump into it!')}}
+  else{boss.gap-=11*dt;if(boss.pt<=0||boss.gap<-7){boss.ph='charge';boss.pt=rand(2,3)}}}
+ const bz=P.z-boss.gap;m.g.position.set(boss.x,by,bz);for(const r of boss.rails){r.z=bz;r.grp.position.z=bz}
+ for(const s of m.spin)s.rotation.x+=dt*14;
+ const fl=(t*6|0)%2;if(m.beacon)m.beacon.material.emissive.setHex(fl?0xff5500:0);if(m.bumper)m.bumper.material.emissive.setHex(boss.ph==='brake'&&fl?0xaa0000:0);
+ if(!riding&&cx&&boss.gap<4.4&&boss.gap>-3.6&&fb<top+.4&&fb+1.8>by){
+  if(fb>top-.5&&P.vy<0)bossHit('Stomp!');
+  else if(!P.grounded){if(b.bounce){P.vy=9;popup('Boing!','Hit the head, not the belly','',true);snd(300,.2,'sine',.06,2)}else bossHit('Bumper bash!')}
+  else if(P.invuln<=0){hurt(b.hurt);boss.gap=14;boss.ph='charge';boss.pt=4}}
+}
+
+/* ---------- cutscene: disrespect the manager (slow-motion button prompts, camera cuts) ---------- */
+let cine=null;
+const CKEYS=[['KeyJ','J','Flip'],['KeyK','K','Spin'],['KeyL','L','Back'],['Space','Space','Jump']];
+const MZ=24,RZ=14; // manager and ramp distance ahead of where the cutscene starts
+function offerCine(){P.offer=0;$('offer').hidden=true;if(state!=='surf')return;
+ state='cine';const z0=P.z;
+ for(const o of objs)if(o.z<z0+6&&o.z>z0-MZ-14){o.dead=true;o.grp.position.z=1e9} // clear the stage
+ cineRamp.position.set(0,0,z0-RZ);cineRamp.visible=true;
+ Object.assign(manager.g.position,{x:0,y:0,z:z0-MZ});manager.g.rotation.set(0,0,0);manager.arms.forEach(a=>a.rotation.set(0,0,0));manager.g.visible=true;
+ P.gs=null;P.trick=null;P.tow=null;P.y=0;P.vy=0;P.grounded=true;P.onRamp=null;
+ cine={z0,t:0,st:'',ts:1,q:null,ok:0,pts:0,asked:{},launch:0,aim:0,stick:0,plop:0,pv:null,cut:1};
+ cineGo('intro');document.body.classList.add('cine');$('ct').hidden=false;
+ snd(110,.6,'sawtooth',.08,.5);snd(82,.8,'sawtooth',.08,.5,.3);
+}
+function cineGo(st){cine.st=st;cine.t=0;cine.cut=1;if(st!=='intro')$('ct').hidden=true}
+// open a prompt: a random key, a ring timer, and the world drops into slow motion until it is answered
+function cineAsk(id,word,pts,ok,fail){cine.asked[id]=1;const k=pick(CKEYS);cine.q={code:k[0],word,pts,ok,fail,left:1.4,T:1.4};cine.ts=.08;
+ $('cqK').textContent=coarse?k[2]:k[1];$('cqW').textContent=word;$('cq').className='';$('cq').hidden=false;snd(1100,.08,'square',.05,1.4)}
+function cineAnswer(code){const c=cine,q=c&&c.q;if(!q)return;c.q=null;c.ts=1;const good=code===q.code;
+ $('cq').className=good?'ok':'bad';setTimeout(()=>{if(!cine||!cine.q)$('cq').hidden=true},260);
+ if(good){c.ok++;c.pts+=q.pts;snd(1500,.1,'square',.05,1.3);q.ok()}else{snd(160,.3,'sawtooth',.06,.6);q.fail()}}
+function cineUpdate(dt){
+ const c=cine,rz=c.z0-RZ,mz=c.z0-MZ;c.t+=dt;
+ if(c.q){c.q.left-=dt/c.ts;$('cq').style.setProperty('--p',Math.max(0,c.q.left/c.q.T));if(c.q.left<=0)cineAnswer(null)}
+ const arm=manager.arms;
+ if(!c.plop){arm[1].rotation.x=-.4+Math.sin(t*3)*.08;arm[0].rotation.x=Math.sin(t*6)*.1}
+ if(c.st==='intro'){P.S=0;if(c.t>2)cineGo('approach')}
+ else if(c.st==='approach'){P.S=16;P.z-=16*dt;P.x+=(0-P.x)*(1-Math.exp(-dt*5));
+  if(!c.asked.l&&P.z<rz+7)cineAsk('l','Launch',1000,()=>c.launch=1,()=>cineGo('chicken'));
+  if(P.z<=rz+2.5&&!c.q)c.launch?cineGo('ramp'):cineGo('chicken')}
+ else if(c.st==='ramp'){P.z-=16*dt;P.y=RH*clamp((rz+2.5-P.z)/RL,0,1);if(P.z<=rz-2.5){P.vy=13.5;P.grounded=false;emit(8,1.5);snd(300,.3,'triangle',.07,2.5);cineGo('flight')}}
+ else if(c.st==='flight'){P.z-=14*dt;P.vy-=G*dt;P.y+=P.vy*dt;
+  if(!c.asked.a&&!c.q&&P.z<mz+6)cineAsk('a','Aim',1500,()=>{c.aim=1},()=>{});
+  if(c.aim&&!c.asked.r&&!c.q&&P.z<mz+1.4)cineAsk('r','Release',5000,()=>{c.pv={y:P.y+RIDE+.6,vy:0,x:P.x,z:P.z+.5};pkg.visible=true;pkg.scale.set(1,1,1);pkg.rotation.set(0,0,0);snd(500,.2,'sine',.05,.3)},()=>popup('Held it in…','','bad'));
+  if(!c.asked.s&&!c.q&&P.vy<0&&P.y<2.6&&P.z<mz)cineAsk('s','Stick it',1500,()=>{c.stick=1},()=>{});
+  if(P.y<=0&&P.vy<0){P.y=0;P.vy=0;P.grounded=true;P.squash=1;emit(8,1.5);if(c.q)cineAnswer(null);if(!c.stick){shake=.5;popup('Sloppy landing!','','bad')}cineGo('react')}}
+ else if(c.st==='chicken'){P.S=Math.max(0,P.S-24*dt);P.z-=P.S*dt;if(c.t>1.3)cineEnd('Chickened out!')}
+ else if(c.st==='react'){P.S=Math.max(0,P.S-10*dt);P.z-=P.S*dt;if(c.t>(c.plop?3.3:2.4))cineEnd()}
+ // the censored drop homes in on the manager's head
+ if(c.pv){const v=c.pv,hy=manager.g.position.y+2.18;v.vy-=G*dt;v.y+=v.vy*dt;v.x+=(0-v.x)*(1-Math.exp(-dt*8));v.z+=(mz-v.z)*(1-Math.exp(-dt*8));pkg.position.set(v.x,v.y,v.z);pkg.rotation.x+=dt*6;
+  if(v.y<=hy){c.pv=null;c.plop=1;manager.head.add(pkg);pkg.position.set(0,.3,0);pkg.rotation.set(0,.3,0);pkg.scale.set(1.15,.55,1.15);shake=.4;
+   popup('DISRESPECT!','Right on the comb-over');snd(120,.25,'sine',.12,.4);snd(60,.3,'square',.06,.5,.05);snd(260,.4,'sawtooth',.07,.7,.25)}}
+ if(c.plop){const ft=c.st==='react'?c.t-.8:-1;
+  if(ft<0){arm[0].rotation.x=-2.7+Math.sin(t*14)*.25;arm[1].rotation.x=-2.7+Math.cos(t*14)*.25;manager.g.rotation.z=Math.sin(t*28)*.05}
+  else{manager.g.rotation.z=0;manager.g.rotation.x=Math.min(1.5,ft*ft*9);arm[0].rotation.x=arm[1].rotation.x=-2.9;
+   if(!c.thud&&manager.g.rotation.x>=1.5){c.thud=1;shake=.6;P.floored++;popup('FACEPLANT!','The manager hit the floor');snd(70,.35,'square',.12,.5);snd(40,.5,'sine',.12,.6,.05)}}}
+}
+function cineCam(){const c=cine,mz=c.z0-MZ,cp=camera.position;let p,l;
+ if(c.st==='intro'){p=[1.5,1.4,mz+3.3-c.t*.35];l=[0,1.9,mz]}
+ else if(c.st==='flight'){const m=(P.z+mz)/2;p=[4.4,3.4,m+6.5];l=[0,3.1,m-.5]}
+ else if(c.st==='react'){p=[2.6,2.1,mz+4.4];l=[0,1.2-Math.min(.4,Math.max(0,c.t-.8)),mz+.6]}
+ else{p=[P.x+2,1.5,P.z+5];l=[0,1.6,P.z-8]}
+ if(c.cut){cp.set(p[0],p[1],p[2]);c.cut=0}else{cp.x+=(p[0]-cp.x)*.15;cp.y+=(p[1]-cp.y)*.15;cp.z+=(p[2]-cp.z)*.15}
+ look.set(l[0],l[1],l[2]);camera.lookAt(look);if(shake>0){camera.rotation.z+=rand(-1,1)*shake*.05;shake-=.03}
+ camera.fov=c.st==='flight'?62:48;camera.updateProjectionMatrix()}
+function cineEnd(msg){const c=cine;
+ const pts=c.pts*(c.ok===4?2:1);P.score+=pts;
+ if(msg)popup(msg,pts?'+'+pts:'','bad');else popup(c.ok===4?'Flawless disrespect!':c.plop?'Disrespect!':'Missed the manager',pts?'+'+pts.toLocaleString():'',c.plop?'':'bad');
+ if(c.ok===4)[523,659,784,1047,1319].forEach((f,i)=>snd(f,.18,'square',.05,1,i*.1));
+ cine=null;state='surf';$('cq').hidden=true;$('ct').hidden=true;document.body.classList.remove('cine');
+ cineRamp.visible=false;manager.g.visible=false;scene.add(pkg);pkg.visible=false;
+ P.y=0;P.vy=0;P.grounded=true;P.S=14;P.streak=0;P.nextCine=40;
+}
+
+function gameOver(){state='over';P.timer=0;P.trick=null;ann=null;$('ann').hidden=true;qteEnd();popup('Wipeout!','','bad');snd(400,.8,'sawtooth',.08,.25,.1);
+ best=Math.max(best,Math.floor(P.score));try{localStorage.setItem('aisle5-best',best)}catch(e){}}
+function showOver(){overShown=true;$('overT').textContent=`Clean-up on Aisle ${aisleNo()}!`;$('oS').textContent=Math.floor(P.score).toLocaleString();$('oT').textContent=P.treats;$('oD').textContent=Math.floor(P.dist);$('oM').textContent=P.floored;$('oB').textContent='Best: '+best.toLocaleString();$('over').hidden=false}
+
+/* ---------- update ---------- */
+function surf(dt){
+ const L=keys.ArrowLeft||keys.KeyA||keys.TL,Rt=keys.ArrowRight||keys.KeyD||keys.TR,steer=(Rt?1:0)-(L?1:0),sec=secAt(P.z),ice=sec==='f';
+ P.boost-=dt;P.wob=Math.max(0,P.wob-dt*1.5);
+ const fast=P.boost>0||P.tow||sec==='b';
+ // speed eases in: about 20 after 1000 m, 26 after 3000, never above 30
+ // momentum: grinds, clean landings, pipe switches and cart launches add speed that stays until you crash or bail; it fades slowly on plain floor
+ if(P.grounded&&!P.onRamp&&!P.gs&&!P.tow&&sec!=='b')P.mom=Math.max(0,P.mom-dt*.35);
+ let tgt=Math.min(46,Math.min(42,17+15*(1-Math.exp(-P.dist/2200))+P.mom)+(P.boost>0?10:0)+(P.tow?12:0)+(ice?3:0));
+ if(sec==='b')tgt=Math.min(tgt,18+Math.min(4,P.dist/1500)); // basement runs slower so the prompts stay readable
+ P.S+=(tgt-P.S)*(1-Math.exp(-dt*(fast?2.5:1.4)));
+ P.stun-=dt;P.invuln-=dt;jumpBuf-=dt;P.gcd-=dt;
+ if(P.hop){const h=P.hop;h.t+=dt;P.x=h.x0+(h.x1-h.x0)*ease(Math.min(1,h.t/h.T));P.vx=0}
+ else if(!P.gs){P.vx+=(steer*(8+P.S*.22)*(ice?1.25:1)-P.vx)*(1-Math.exp(-dt*(ice&&P.grounded?1.6:7)));P.x+=P.vx*dt;
+  const lim=HALF-1,s=Math.sign(P.x);if(Math.abs(P.x)>lim){P.x=s*Math.max(lim,Math.abs(P.x)-dt*8);if(P.vx*s>0)P.vx*=-.3}}
+ P.z-=P.S*dt;P.dist+=P.S*dt;P.score+=P.S*dt*.4;
+ // first time in a themed aisle: name it and give the one-line tip
+ const ck=Math.round(-P.z/CH);if(ck!==P.ck){P.ck=ck;const th=ck>=3&&secOf(ck)==='n'?themeOf(ck):null;if(th&&th!=='classic'&&!seenTheme.has(th)){seenTheme.add(th);popup(THEMES[th].n,THEMES[th].tip)}}
+ const ah=secAt(P.z-30);if(ah!==P.secA){P.secA=ah;const m=SECMSG[ah];if(m){popup(m[0],m[1]);if(ah==='b'){shake=.6;snd(55,1.2,'sawtooth',.12,.5)}}}
+ if(P.tow){P.towT-=dt;P.score+=dt*80;P.guard+=dt*3;if(P.towT<=0)release(false)}
+ if(P.gs)grind(dt,steer);
+ else if(jumpBuf>0&&P.grounded&&P.stun<=0){jumpBuf=0;if(P.tow)release(true);else{launch(P.onRamp?13+P.S*.12:10.5);emit(4);snd(300,.16,'triangle',.07,2.2)}}
+ else if(P.onRamp){const r=P.onRamp,p=(r.z+r.hd-P.z)/(2*r.hd);if(p>=1||Math.abs(P.x-r.x)>r.hw+.4)launch(p>=1?11+P.S*.12:0);else P.y=RH*Math.max(0,p)}
+ else if(P.grounded&&!floorAt(P.z)){const s=grindCatch();if(s)startGrind(s);else{P.grounded=false;P.vy=0}}
+ else if(!P.grounded){P.vy-=G*dt;P.y+=P.vy*dt;
+  const s=grindCatch();
+  if(s)startGrind(s);
+  else if(P.y<=0&&P.y>-1&&P.vy<0&&floorAt(P.z))land();
+  else if(P.y<-6){pitFall();if(state!=='surf')return}}
+ if(P.tow&&!P.grounded)release(false,false);
+ if(P.trick&&(P.trick.t+=dt)>=P.trick.d){const k=P.trick.k;P.air.push(TR[k]);popup(chain(),'','',true);P.trick=null;if(k==='back')ev('back');const q=P.queue;P.queue=null;if(q)trick(q)}
+ if(P.grounded&&!P.onRamp&&(P.trailT-=dt)<=0){emit(1);P.trailT=.06}
+ const cy=P.y+RIDE+.8,fb=P.y+RIDE,flat=P.grounded&&!P.onRamp&&!P.gs;
+ for(const o of objs){if(o.dead)continue;const dz=Math.abs(o.z-P.z),dx=Math.abs(o.x-P.x);
+  switch(o.kind){
+   case 'treat':if(dx<1.1&&dz<1.3&&Math.abs(o.grp.position.y-cy)<1.25)collect(o);continue;
+   case 'pipe':case 'brail':continue;
+   case 'spill':if(flat&&dx<o.hw+.3&&dz<o.hd+.6)spill(o,dt);continue;
+   case 'vent':if(flat&&!P.tow&&!o.hit&&dx<1.1&&dz<1.2){o.hit=1;launch(17);emit(6,2);popup('Updraft!');snd(200,.5,'sawtooth',.05,3);ev('vent')}continue;
+   case 'jet':if(!o.hit&&dx<1.2&&dz<1.2&&fb<o.top){o.hit=1;
+    if(P.gs&&P.gs.obj&&P.gs.obj.kind==='pipe'){P.balV+=(Math.random()<.5?-1:1)*BAL.jet;popup('Water jet!','Hold your balance','bad');snd(300,.4,'sawtooth',.05,.3)}else if(!P.hop)jetHit()}continue;
+   case 'tow':if(!P.tow&&!P.gs&&P.y<1.2&&dx<1.1&&dz<1.7)grab(o);continue;
+   case 'pup':if(dx<1.1&&dz<1.4)pupHit(o,fb);continue;
+  }
+  if(P.tow&&o.kind!=='ramp'&&o.kind!=='belt'&&Math.abs(o.x-P.tow.x)<o.hw+.7&&Math.abs(o.z-P.tow.z)<o.hd+1.1){smash(o);continue}
+  if(dx>o.hw+.6||dz>o.hd+.95)continue;
+  if(o.kind==='top'){if(fb<o.y+o.h-.1&&fb+1.8>o.y+.2){crash(o);if(state!=='surf')return}continue}
+  if(o.kind==='ramp'){if(P.onRamp!==o&&P.vy<=.1){const ry=RH*clamp((o.z+o.hd-P.z)/(2*o.hd),0,1);if(P.y<=ry+.4){if(!P.grounded)land();P.onRamp=o;P.grounded=true}}continue}
+  // belts never hurt: touching a counter in the air puts you on the belt; running into one on the ground scrambles you up onto it, slower
+  if(o.kind==='belt'){if(P.gs&&P.gs.obj===o)continue;
+   if(P.y<o.gy-RIDE+.6){const bump=P.grounded||P.onRamp;P.trick=P.queue=null;P.gcd=0;startGrind(objSurf(o));if(bump){P.S*=.75;P.combo=1;shake=.2;popup('Scrambled up!','Jump on cleanly to keep your speed','bad')}}
+   continue}
+  if(P.y<o.h-.15){crash(o);if(state!=='surf')return}
+ }
+ bossUpdate(dt);if(state!=='surf')return;
+ const gz=sec!=='b'&&sec!=='x';
+ if(gz){P.guard=Math.min(60,P.guard-dt*(.85+Math.min(P.dist/3500,.8))+(P.gs?dt*1.5:0));
+  if(P.guard<=0){busted();if(state!=='surf')return}
+  else if(P.guard<10&&(P.whT-=dt)<=0){P.whT=1.1;snd(2600,.18,'sine',.04,1.15)}}
+ guard.g.visible=gz&&P.guard<16;
+ if(ann){ann.T-=dt;$('annFill').style.width=Math.max(0,ann.T/ann.T0*100)+'%';if(ann.T<=0)annDone(!!ann.avoid)}
+ // one thing at a time: no announcement while the manager offer is up, security is close or the boss is out
+ else if((P.annT-=dt)<=0&&'nfc'.includes(secAt(P.z-60))&&!P.offer&&!boss.on)startAnn();
+ while(nextZ>P.z-130){const s=secAt(nextZ);row(nextZ);nextZ-=s==='b'?30:s==='c'?22:rand(15,21)}
+ // enough points in a plain aisle: offer the manager cutscene for a few seconds
+ // enough treats collected: offer as soon as there is a plain aisle ahead (the cutscene resets your position itself)
+ P.offerWait=Math.max(0,P.offerWait-dt);
+ if(!P.offer&&!P.offerWait&&P.streak>=P.nextCine&&sec==='n'&&secAt(P.z-MZ-20)==='n'&&!P.tow&&!boss.on&&!P.hop){P.offer=6;if(ann){ann=null;$('ann').hidden=true;P.annT=12}$('offer').hidden=false;snd(660,.15,'square',.05,1);snd(990,.2,'square',.05,1,.15)}
+ if(P.offer>0&&(P.offer-=dt)<=0){P.offer=0;$('offer').hidden=true;P.nextCine=P.streak+10}
+}
+function pose(dt){
+ rig.position.set(P.x,P.y+rideH,P.z);rig.rotation.z=-P.vx*.03;rig.rotation.y=-P.vx*.02;
+ pivot.rotation.set(0,0,0);board.rotation.z=0;let hop=0;
+ if(state==='surf'&&P.trick){const p=ease(P.trick.t/P.trick.d),k=P.trick.k;if(k==='flip'){board.rotation.z=p*TAU;hop=Math.sin(p*Math.PI)*.75}else if(k==='spin')pivot.rotation.y=p*TAU;else pivot.rotation.x=p*TAU}
+ if(P.gs){pivot.rotation.y=-(P.gs.side||1)*.6;rig.rotation.z=(P.gs.side||0)*.12;if(P.gs.obj&&P.gs.obj.kind==='pipe')rig.rotation.z=-P.bal*.5}
+ if(P.tow)pivot.rotation.x=-.2;
+ if(state==='cine'&&cine.aim&&!P.grounded)pivot.rotation.x=-.75; // nose up, tail down over the manager
+ rig.rotation.z+=Math.sin(t*38)*P.wob*.25;
+ if(state==='over'){pivot.rotation.x=Math.min(P.timer*9,TAU*1.5);hop=Math.max(0,Math.sin(Math.min(P.timer*3,Math.PI)))*1.2}
+ P.squash=Math.max(0,P.squash-dt*4);
+ const run=state==='intro',onB=board.visible,airy=!P.grounded&&!P.onRamp&&!P.gs;
+ dog.d.position.y=(onB?.1:0)+hop-P.squash*.12+(run?Math.abs(Math.sin(t*16))*.12:0);
+ dog.d.scale.y=1-P.squash*.15;dog.d.rotation.y=state==='title'?-2.3:P.tow?0:onB?.35:0;dog.head.rotation.y=onB&&!P.tow?-.3:Math.sin(t*1.3)*.3*(state==='title');
+ dog.legs.forEach((l,i)=>{const front=i<2;l.rotation.x=run?Math.sin(t*16+(front?0:Math.PI)+(i%2)*.6)*.9:P.tow&&front?-1.2:onB&&airy?(front?-.9:.9):onB?(front?-.25:.3):0});
+ const wag=t*(run?18:12);dog.tail.rotation.z=Math.sin(wag)*.6;dog.tail2.rotation.z=Math.sin(wag-1)*.7;
+ dog.jaw.rotation.x=-((airy||P.gs?.45:.2)+Math.abs(Math.sin(t*9))*.08);
+ dog.ears.forEach((e,i)=>e.rotation.x=Math.min(.8,P.S/30)+Math.sin(t*24+i)*.15*Math.min(1,P.S/10));
+ dog.d.visible=!(P.invuln>0&&state==='surf'&&(t*12|0)%2);
+}
+const look=new T.Vector3();
+function cam(dt){
+ if(state==='cine')return cineCam();
+ const ry=Math.max(0,P.y),title=state==='title';
+ const tx=title?2.6:P.x*.55,ty=title?2:3.8+ry*.45,tz=title?P.z+4.6:P.z+7.6+Math.max(0,P.S-16)*.08;
+ const a=1-Math.exp(-dt*5),c=camera.position;
+ c.x+=(tx-c.x)*a;c.y+=(ty-c.y)*a;c.z+=(tz-c.z)*(1-Math.exp(-dt*(title?2:12)));
+ title?look.set(innerWidth>=900?-3:0,1.1,P.z-1):look.set(P.x*.7,1.2+ry*.5,P.z-7);camera.lookAt(look);
+ if(shake>0){camera.rotation.z+=rand(-1,1)*shake*.06;camera.position.y+=rand(-1,1)*shake*.15;shake-=dt*1.6}
+ camera.fov=(camera.aspect<.8?80:62)+Math.max(0,P.S-16)*.45;camera.updateProjectionMatrix();
+}
+function update(dt){
+ t+=dt;
+ if(state==='intro'){P.S=10;P.z-=P.S*dt;if(P.z<=SIGN_Z+1.3)startKnock()}
+ else if(state==='knock'){P.timer+=dt;P.S=Math.min(14,P.S+dt*10);P.z-=P.S*dt;P.vy-=G*.8*dt;P.y+=P.vy*dt;
+  board.rotation.x=-(1-ease(Math.min(1,P.timer/.5)))*Math.PI/2;
+  if(P.y<=0&&P.vy<0){P.y=0;P.vy=0;P.grounded=true;board.rotation.x=0;state='surf';P.squash=1;emit(8,1.5);popup("Surf's up!",HINT)}}
+ else if(state==='surf')surf(dt);
+ else if(state==='cine')cineUpdate(dt);
+ else if(state==='over'){P.timer+=dt;P.S*=Math.exp(-dt*2.5);P.z-=P.S*dt;if(P.timer>1.3&&!overShown)showOver()}
+ if(pileOn){simBalls(pile,dt);drawBalls(pileMesh,pile);if(P.z<PILE_Z-160)pileOn=false}
+ for(const b of trail)if(b.p.z>P.z+14)b.p.y=-20;
+ simBalls(trail,dt);drawBalls(trailMesh,trail);simSparks(dt);
+ if(carpet.visible)drawCarpet(dt);
+ beltTex.offset.y+=dt*2;
+ for(const o of objs){
+  const g=o.grp;
+  if(o.kind==='treat'){g.rotation.y+=dt*3;g.position.y=o.y+Math.sin(t*4+o.z)*.12}
+  // rolling carts and surfing pups; they tumble into the pit if the floor ends under them
+  if((o.spd||P.tow===o)&&!o.vel){if(P.tow===o){o.x=P.x;o.z=P.z-2.3}else o.z-=o.spd*dt;g.position.x=o.x;g.position.z=o.z;
+   if(P.tow!==o&&!floorAt(o.z)){o.dead=true;o.vel=new T.Vector3(0,0,-o.spd);o.spin=new T.Vector3(rand(-2,2),0,rand(-2,2))}}
+  if(o.pup&&!o.vel){o.sq=Math.max(0,o.sq-dt*3);const d=o.pup.dog;d.d.scale.set(.9,.9*(1-o.sq*.35),.9);d.tail.rotation.z=Math.sin(t*12+o.x)*.6;g.position.y=Math.abs(Math.sin(t*5+o.x))*.06}
+  if(o.kind==='door'&&o.op<1&&P.z-o.z<26){o.op=Math.min(1,o.op+dt*2);o.pv.rotation.y=o.s*o.op*1.3;o.x=o.s*(HALF-.65*o.op);o.h=o.op>.5?2.7:0;o.mk[0].visible=o.h>0;if(o.op===1)snd(140,.25,'square',.03,.7)}
+  if(o.spinner&&!o.vel)o.spinner.rotation.x-=dt*14;
+  if(o.mk&&!o.dead&&o.z>P.z+1.2&&o.kind!=='bball')for(const m of o.mk)m.visible=false; // passed: get the signs out of the camera's face
+  if(o.fx)o.fx.scale.set(1+Math.sin(t*20+o.z)*.08,1,1+Math.cos(t*20+o.z)*.08);
+  if(o.vel){o.vel.y-=G*dt;g.position.addScaledVector(o.vel,dt);g.rotation.x+=o.spin.x*dt;g.rotation.z+=o.spin.z*dt;
+   if(g.position.y<0&&o.vel.y<0&&floorAt(g.position.z)){g.position.y=0;o.vel.multiplyScalar(.6);o.vel.y*=-.6;o.spin.multiplyScalar(.6)}}
+ }
+ objs=objs.filter(o=>{const gone=o.grp.position.z>P.z+16||(o.kind==='treat'&&o.dead)||o.grp.position.y<-12;if(gone)drop(o);return!gone});
+ // the guard trails behind you; he only becomes visible once he is close
+ const gg=guard.g.position;gg.x+=(P.x*.8-gg.x)*(1-Math.exp(-dt*3));gg.z=P.z+P.guard*.55+1;guard.bea.material.emissive.setHex((t*5|0)%2?0xff8800:0);
+ const onPipe=state==='surf'&&P.gs&&P.gs.obj&&P.gs.obj.kind==='pipe';$('bal').hidden=!onPipe;
+ if(onPipe){$('balN').style.left=(50+clamp(P.bal,-1,1)*50)+'%';$('bal').classList.toggle('steady',Math.abs(P.bal)<.25)}
+ $('guardTag').hidden=state!=='surf'||'bx'.includes(secAt(P.z));setT('guard',Math.max(0,Math.ceil(P.guard))+'m');$('guardTag').classList.toggle('near',P.guard<10);
+ for(const c of chunks)if(c.g.position.z-CH/2>P.z+12)placeChunk(c,c.k+NCH);
+ sun.position.set(P.x+4,12,P.z+3);sun.target.position.set(P.x,0,P.z-2);
+ skyCol.setHex(SKY[state==='surf'||state==='cine'?secAt(P.z-25):'n']);bgCol.lerp(skyCol,1-Math.exp(-dt*1.5));scene.fog.color.copy(bgCol);
+ pose(dt);cam(dt);musicMix();
+ setT('score',Math.floor(P.score).toLocaleString());setT('treats',String(P.treats));setT('aisle','Aisle '+aisleNo());setT('combo','×'+P.combo);$('comboTag').hidden=P.combo<2;
+ const rdy=state==='surf'&&P.streak>=P.nextCine&&!P.offer;$('readyTag').hidden=!rdy;aura.visible=rdy;if(rdy){const k=1+.12*Math.sin(performance.now()*.008);aura.scale.set(k,1,k)}
+}
+/* ---------- ink outlines: normals+depth pass, then an edge-detect overlay ---------- */
+const nTarget=new T.WebGLRenderTarget(1,1,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+nTarget.depthTexture=new T.DepthTexture();
+const normMat=new T.MeshNormalMaterial(),bgCol=scene.background,skyCol=new T.Color();
+const inkMat=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,
+ uniforms:{tN:{value:nTarget.texture},tD:{value:nTarget.depthTexture},px:{value:new T.Vector2()},cn:{value:camera.near},cf:{value:camera.far}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`#include <packing>
+uniform sampler2D tN,tD;uniform vec2 px;uniform float cn,cf;varying vec2 vUv;
+float ld(vec2 u){return -perspectiveDepthToViewZ(texture2D(tD,u).x,cn,cf);}
+vec3 nm(vec2 u){return texture2D(tN,u).xyz;}
+void main(){
+ vec2 X=vec2(px.x,0.),Y=vec2(0.,px.y);
+ float d=ld(vUv),l=ld(vUv-X),r=ld(vUv+X),b=ld(vUv-Y),u=ld(vUv+Y);
+ float dm=min(d,min(min(l,r),min(b,u)));
+ float de=(abs(l+r-2.*d)+abs(b+u-2.*d))/dm;
+ vec3 n=nm(vUv);
+ float ne=distance(n,nm(vUv-X))+distance(n,nm(vUv+X))+distance(n,nm(vUv-Y))+distance(n,nm(vUv+Y));
+ float e=max(step(.05,de),step(.45,ne))*(1.-smoothstep(35.,115.,dm));
+ gl_FragColor=vec4(.13,.02,.24,e);
+}`});
+const edgeScene=new T.Scene(),edgeCam=new T.Camera(),edgeQuad=new T.Mesh(new T.PlaneGeometry(2,2),inkMat);
+edgeQuad.frustumCulled=false;edgeScene.add(edgeQuad);
+function render(){
+ // layer 1 (sparks, wind, water) gets no ink: it is left out of the normals pass
+ camera.layers.disable(1);scene.overrideMaterial=normMat;scene.background=null;
+ renderer.setRenderTarget(nTarget);renderer.setClearColor(0,0);renderer.clear();renderer.render(scene,camera);
+ scene.overrideMaterial=null;scene.background=bgCol;camera.layers.enable(1);
+ renderer.setRenderTarget(null);renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);
+ renderer.autoClear=false;renderer.render(edgeScene,edgeCam);renderer.autoClear=true;
+}
+function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-(last||now))/1000);last=now;if(state==='knock')dt*=.45;if(state==='cine')dt*=cine.ts;update(dt);render()}
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ const v=renderer.getDrawingBufferSize(new T.Vector2()),lw=Math.max(1,renderer.getPixelRatio()*1.1);nTarget.setSize(v.x,v.y);inkMat.uniforms.px.value.set(lw/v.x,lw/v.y)}
+addEventListener('resize',resize);resize();
+
+/* ---------- input ---------- */
+addEventListener('keydown',e=>{
+ const c=e.code;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(c))e.preventDefault();
+ if(e.repeat)return;keys[c]=true;
+ if(state==='cine'){if(cine.q)cineAnswer(c);return}
+ if(c==='KeyE'&&P.offer>0){offerCine();return}
+ if((c==='Enter'||c==='Space')&&((state==='title'&&!$('go').disabled)||(state==='over'&&overShown))){e.preventDefault();start();return}
+ if(c==='Space'||c==='ArrowUp'||c==='KeyW')jumpBuf=.15;
+ if(c==='KeyJ')action('flip');if(c==='KeyK')action('spin');if(c==='KeyL')action('back');
+ if(c==='KeyM')muted=!muted;
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+for(const b of document.querySelectorAll('[data-k]')){const k=b.dataset.k;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();
+  if(state==='cine'){const m={flip:'KeyJ',spin:'KeyK',back:'KeyL',jump:'Space'}[k];if(m&&cine.q)cineAnswer(m);return}
+  if(k==='L'||k==='R')keys['T'+k]=true;else if(k==='jump')jumpBuf=.15;else action(k)});
+ for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{keys['T'+k]=false});
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+$('go').onclick=start;$('again').onclick=start;$('offer').onclick=offerCine;
+
+/* ---------- boot ---------- */
+function boot(d){
+ try{best=+localStorage.getItem('aisle5-best')||0}catch(e){}
+ best=Math.max(best,(d&&d.best)|0);reset();
+ $('go').disabled=false;$('go').textContent='Start surfing';if(best)$('bestT').textContent='Best: '+best.toLocaleString();
+ requestAnimationFrame(frame);
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({best}));
+hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
+}
+</script>
+</body>
+</html>
