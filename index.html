@@ -1324,10 +1324,10 @@ const nTarget=new T.WebGLRenderTarget(1,1,{minFilter:T.NearestFilter,magFilter:T
 nTarget.depthTexture=new T.DepthTexture();
 const normMat=new T.MeshNormalMaterial(),bgCol=scene.background,skyCol=new T.Color();
 const inkMat=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,
- uniforms:{tN:{value:nTarget.texture},tD:{value:nTarget.depthTexture},px:{value:new T.Vector2()},cn:{value:camera.near},cf:{value:camera.far}},
+ uniforms:{tN:{value:nTarget.texture},tD:{value:nTarget.depthTexture},px:{value:new T.Vector2()},cn:{value:camera.near},cf:{value:camera.far},fd:{value:coarse?new T.Vector2(14,55):new T.Vector2(35,115)}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`#include <packing>
-uniform sampler2D tN,tD;uniform vec2 px;uniform float cn,cf;varying vec2 vUv;
+uniform sampler2D tN,tD;uniform vec2 px,fd;uniform float cn,cf;varying vec2 vUv;
 float ld(vec2 u){return -perspectiveDepthToViewZ(texture2D(tD,u).x,cn,cf);}
 vec3 nm(vec2 u){return texture2D(tN,u).xyz;}
 void main(){
@@ -1337,7 +1337,7 @@ void main(){
  float de=(abs(l+r-2.*d)+abs(b+u-2.*d))/dm;
  vec3 n=nm(vUv);
  float ne=distance(n,nm(vUv-X))+distance(n,nm(vUv+X))+distance(n,nm(vUv-Y))+distance(n,nm(vUv+Y));
- float e=max(smoothstep(.03,.07,de),smoothstep(.35,.55,ne))*(1.-smoothstep(35.,115.,dm));
+ float e=max(smoothstep(.04,.09,de),smoothstep(.45,.7,ne))*(1.-smoothstep(fd.x,fd.y,dm));
  gl_FragColor=vec4(.13,.02,.24,e);
 }`});
 const edgeScene=new T.Scene(),edgeCam=new T.Camera(),edgeQuad=new T.Mesh(new T.PlaneGeometry(2,2),inkMat);
@@ -1353,7 +1353,7 @@ function render(){
 function frame(now){requestAnimationFrame(frame);const raw=(now-(last||now))/1000;let dt=Math.min(.05,raw);last=now;
  if(raw<.25&&pr>1){fAcc+=raw;if(++fN>=120){if(fAcc/fN>1/45){pr=Math.max(1,pr-.25);renderer.setPixelRatio(pr);resize()}fAcc=fN=0}}if(coarse&&innerHeight>innerWidth&&state!=='title'){render();return}if(state==='knock')dt*=.45;if(state==='cine')dt*=cine.ts;update(dt);render()}
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- const v=renderer.getDrawingBufferSize(new T.Vector2()),lw=Math.max(1,renderer.getPixelRatio()*(coarse?1.5:1.1));nTarget.setSize(v.x,v.y);inkMat.uniforms.px.value.set(lw/v.x,lw/v.y)}
+ const v=renderer.getDrawingBufferSize(new T.Vector2()),lw=Math.max(1,renderer.getPixelRatio()*(coarse?.6:1.1));nTarget.setSize(v.x,v.y);inkMat.uniforms.px.value.set(lw/v.x,lw/v.y)}
 addEventListener('resize',resize);resize();
 
 /* ---------- input ---------- */
