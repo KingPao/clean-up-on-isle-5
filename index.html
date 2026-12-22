@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#ffd21f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
 <title>Clean-up on Aisle 5</title>
 <meta name="claude:search" content="A playable 3D arcade game where a dog knocks over a pile of tennis balls in a supermarket and surfs down the aisles on a yellow wet-floor sign riding the rolling balls. Cel-shaded with thick ink outlines. Steer, grind shelf rails, pipes and checkout belts, land kickflips, spins and backflips, collect dog treats, outrun a security guard and beat three rotating bosses: a floor scrubber, a forklift and an inflatable bear. A three-lap run that ends at the store exit, with a treat shop for coats, gear and boards, Bark Blast and Zoomies powers and quick-time cutscene specials. Plays on desktop and on phones held sideways. Built with Three.js.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,7 +12,7 @@
 <style>
 :root{color-scheme:light;--y:#ffd21f;--r:#e4002b;--k:#1a1a1a;--w:#fffdf6}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;overflow:hidden;background:#ffe45c;color:var(--k);font:16px/1.45 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 canvas{display:block;position:fixed;inset:0;touch-action:none}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(70,0,110,.3) 100%)}
@@ -42,7 +44,7 @@ canvas{display:block;position:fixed;inset:0;touch-action:none}
 #qte.bad{border-color:var(--r)}#qte.bad b{background:#ff9aa8;text-decoration:line-through}
 @keyframes qin{from{transform:translateX(-50%) scale(.6)}}
 @media (prefers-reduced-motion:reduce){#qte{animation:none}}
-@media (pointer:coarse){#bal{bottom:170px}#qte{top:40%}}
+@media (pointer:coarse) and (min-height:521px){#bal{bottom:170px}#qte{top:40%}}
 /* cutscene: letterbox bars, title card, ring-timer prompt */
 #lb::before,#lb::after{content:'';position:fixed;left:0;right:0;height:0;background:#000;transition:height .4s;pointer-events:none;z-index:1}
 #lb::before{top:0}#lb::after{bottom:0}
@@ -63,7 +65,12 @@ body.cine #hud,body.cine #hint,body.cine #ann,body.cine #bal{visibility:hidden}
 #cq.ok #cqK{background:#7dff9c}#cq.bad #cqK{background:#ff9aa8}
 @keyframes ring{to{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){#cqR,#offer{animation:none}}
-#right{margin-left:auto;text-align:right}
+#right{margin-left:auto;margin-right:50px;text-align:right}
+#fs{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:5;width:42px;height:42px;min-height:0;padding:0;display:grid;place-items:center;background:var(--w);color:var(--k);border-radius:10px;box-shadow:3px 3px 0 var(--k)}
+#fs svg{width:22px;height:22px}#fs[hidden]{display:none}
+#fsTip{position:fixed;top:62px;right:12px;z-index:5;width:min(260px,70vw);margin:0;padding:8px 12px;background:var(--w);border:3px solid var(--k);border-radius:10px;font-weight:900;font-size:14px}
+#fsTip[hidden]{display:none}
+@media (display-mode:fullscreen),(display-mode:standalone){#fs{display:none}#right{margin-right:0}}
 #lives{display:flex;gap:4px;justify-content:flex-end}
 #lives svg{width:40px;height:24px;display:block}
 #lives .lost{opacity:.2}
@@ -79,7 +86,7 @@ body.cine #hud,body.cine #hint,body.cine #ann,body.cine #bal{visibility:hidden}
 .card{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(26,26,26,.32)}
 .card[hidden]{display:none}
 @media (min-width:900px){#title,#shop,#how{justify-items:start;padding-left:6vw;background:linear-gradient(90deg,rgba(26,26,26,.35),transparent 70%)}}
-.card>div{width:min(520px,100%);background:var(--y);border:5px solid var(--k);border-radius:18px;box-shadow:10px 10px 0 var(--r);padding:22px 24px 24px;max-height:100%;overflow:auto}
+.card>div{width:min(520px,100%);background:var(--y);border:5px solid var(--k);border-radius:18px;box-shadow:10px 10px 0 var(--r);padding:22px 24px 24px;max-height:100%;overflow:auto;touch-action:pan-y}
 h1{margin:0 0 6px;font:400 clamp(34px,8vw,52px)/1.02 'Luckiest Guy',Impact,sans-serif}
 .lede{margin:0 0 16px;font-size:17px;font-weight:700}
 .ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;margin:0 0 18px;font-weight:700}
@@ -98,7 +105,8 @@ button:disabled{opacity:.6;cursor:wait}
  #touch{display:flex;position:fixed;left:12px;right:12px;bottom:14px;justify-content:space-between;align-items:flex-end;pointer-events:none}
  #touch>div{display:flex;gap:10px;pointer-events:auto}
  #touch .pad{display:grid;grid-template-columns:repeat(3,48px);gap:8px}
- .tb{width:66px;height:66px;border-radius:50%;padding:0;font-size:20px;touch-action:none;opacity:.92}
+ .tb{width:66px;height:66px;border-radius:50%;padding:0;font-size:20px;touch-action:none;opacity:.72}
+ .tb:active,.tb.on{opacity:1}
  .pad .tb{width:48px;height:48px;font-size:13px;background:var(--y);color:var(--k)}
  .pad .big{grid-column:1/-1;width:100%;height:62px;border-radius:16px;background:var(--r);color:#fff;font-size:22px}
  .kb,#hint{display:none}.tc{display:block}
@@ -149,14 +157,17 @@ body.menu #hud{visibility:hidden}body:not(.play) #touch{display:none}
 /* short screens: phones on their side */
 @media (max-height:520px){
  #hud{inset:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) auto max(10px,env(safe-area-inset-left));gap:6px}
- .tag{min-width:62px;box-shadow:3px 3px 0 rgba(0,0,0,.25)}.tag b{font-size:11px;padding:1px 8px}.tag span{font-size:20px;padding:3px 8px 0}
+ .tag{min-width:54px;box-shadow:3px 3px 0 rgba(0,0,0,.25)}.tag b{font-size:11px;padding:1px 8px}.tag span{font-size:20px;padding:3px 8px 0}
  #barkTag span{padding:4px 8px 5px}#barkTag i{width:15px;height:15px}
  #lives svg{width:30px;height:18px}#aisle{font-size:15px;margin-top:4px}
- #pop{top:15%;font-size:40px}#sub{top:calc(15% + 46px);font-size:18px}
- #ann{top:60px}#ann span{font-size:16px}
- #offer{top:62px;font-size:17px}
- #qte{top:28%}#qte b,#qte span{font-size:30px}
- #bal{bottom:92px}
+ #pop{top:58px;font-size:28px;-webkit-text-stroke:1.5px var(--k);text-shadow:3px 3px 0 var(--k)}#sub{top:90px;font-size:15px;-webkit-text-stroke:1px var(--k);text-shadow:2px 2px 0 var(--k)}
+ #ann{top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:min(400px,calc(100% - 340px));box-shadow:3px 3px 0 rgba(0,0,0,.25)}#ann b{display:none}#ann span{font-size:14px;padding:5px 8px 2px}#annBar{height:5px}
+ #offer{top:auto;bottom:max(10px,env(safe-area-inset-bottom));font-size:17px;padding:9px 16px 5px}
+ #qte{top:auto;bottom:40px;padding:6px 12px 8px;gap:3px 8px}#qte b,#qte span{font-size:24px}#qte b{padding:4px 10px 1px}
+ #bal{bottom:max(12px,env(safe-area-inset-bottom));height:14px;width:min(260px,calc(100% - 340px))}#bal::before{display:none}
+ #bal:not([hidden])~#ann{display:none}
+ #fs{width:36px;height:36px;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}#right{margin-right:44px}
+ .menu{gap:10px}.menu button{font-size:18px;padding:9px 16px 5px;min-height:42px}.wallet{margin-bottom:10px}
  #cq{transform:translate(-50%,-50%) scale(.78)}
  .card>div{padding:14px 18px 16px;box-shadow:6px 6px 0 var(--r)}
  h1{font-size:32px}.lede{font-size:15px;margin-bottom:10px}
@@ -178,9 +189,9 @@ body.menu #hud{visibility:hidden}body:not(.play) #touch{display:none}
  <div class="tag" id="bossTag" hidden><b id="bossName">Scrubber</b><span id="bossHp">■■■</span></div>
  <div id="right"><div id="lives"></div><div id="aisle">Aisle 5</div></div>
 </div>
+<div id="bal" hidden><i id="balN"></i></div>
 <div id="ann" hidden><b>Attention shoppers</b><span id="annT"></span><div id="annBar"><i id="annFill"></i></div></div>
 <div id="pop"></div><div id="sub"></div>
-<div id="bal" hidden><i id="balN"></i></div>
 <div id="lb"></div>
 <button id="offer" hidden><span id="offerT">Manager spotted!</span> <kbd class="kb">E</kbd> <span id="offerA">Disrespect</span></button>
 <div id="ct" hidden><b id="ctB">The Manager</b><span id="ctS"></span></div>
@@ -233,6 +244,8 @@ body.menu #hud{visibility:hidden}body:not(.play) #touch{display:none}
  <p class="bank" id="oBank"></p>
  <div class="row"><button id="again">Surf again</button><button class="alt" id="menuB">Menu</button><span class="best" id="oB"></span></div>
 </div></section>
+<button id="fs" aria-label="Fullscreen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path id="fsP" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
+<p id="fsTip" role="status" hidden>On iPhone: tap Share, then Add to Home Screen. Open it from there to play fullscreen.</p>
 <div id="rot" role="alert"><div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="4" width="28" height="56" rx="6" fill="#fffdf6" stroke="#1a1a1a" stroke-width="5"/><circle cx="32" cy="51" r="3" fill="#1a1a1a"/></svg><b>Turn your phone sideways</b></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -253,11 +266,12 @@ const CYCLE='nnnbbbbnnfffnncccnnxxxxxxxxxxxxn',EXIT_K=3+3*CYCLE.length,EXIT_Z=-E
 // z of a section's front (dir 1) or back (dir -1) edge
 function secEdge(z,dir){let k=Math.round(-z/CH);const s=secOf(k);while(secOf(k-dir)===s)k-=dir;return -k*CH+dir*CH/2}
 const SECMSG={b:["The floor's cracking!",matchMedia('(pointer:coarse)').matches?'Balance with ◀ ▶, tap the prompt to switch pipes':'Balance with ← →, hit J K L to switch pipes'],f:['Frozen foods','Slippery ice. Watch the freezer doors'],c:['Checkout lanes','Grind the belts past the scanners'],e:['The exit!','Surf out the front doors']};
-const coarse=matchMedia('(pointer:coarse)').matches;
+const coarse=matchMedia('(pointer:coarse)').matches,fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 
 /* ---------- renderer & scene ---------- */
 const renderer=new T.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); // ponytail: capped; the ink pass renders the scene twice
+const prCap=Math.min(devicePixelRatio,coarse?2:1.5);let pr=prCap,fAcc=0,fN=0;renderer.setPixelRatio(pr);
+// ponytail: only ever steps down (no oscillation); a 30 fps-capped phone (iOS low power) ends at 1x
 renderer.outputEncoding=T.sRGBEncoding;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
@@ -805,7 +819,7 @@ function start(){
  if(state==='intro'||state==='knock'||state==='surf'||state==='cine'||((state==='over'||state==='win')&&!overShown))return;
  audio();musicStart();
  // phones: go fullscreen and hold landscape where the browser allows it
- const de=document.documentElement;if(coarse&&de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{});
+ if(coarse&&!fsEl())goFS();
  for(const id of['title','over','shop','how'])$(id).hidden=true;reset();state='intro';woof();
 }
 function startKnock(){
@@ -1323,7 +1337,7 @@ void main(){
  float de=(abs(l+r-2.*d)+abs(b+u-2.*d))/dm;
  vec3 n=nm(vUv);
  float ne=distance(n,nm(vUv-X))+distance(n,nm(vUv+X))+distance(n,nm(vUv-Y))+distance(n,nm(vUv+Y));
- float e=max(step(.05,de),step(.45,ne))*(1.-smoothstep(35.,115.,dm));
+ float e=max(smoothstep(.03,.07,de),smoothstep(.35,.55,ne))*(1.-smoothstep(35.,115.,dm));
  gl_FragColor=vec4(.13,.02,.24,e);
 }`});
 const edgeScene=new T.Scene(),edgeCam=new T.Camera(),edgeQuad=new T.Mesh(new T.PlaneGeometry(2,2),inkMat);
@@ -1336,9 +1350,10 @@ function render(){
  renderer.setRenderTarget(null);renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);
  renderer.autoClear=false;renderer.render(edgeScene,edgeCam);renderer.autoClear=true;
 }
-function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-(last||now))/1000);last=now;if(coarse&&innerHeight>innerWidth&&state!=='title'){render();return}if(state==='knock')dt*=.45;if(state==='cine')dt*=cine.ts;update(dt);render()}
+function frame(now){requestAnimationFrame(frame);const raw=(now-(last||now))/1000;let dt=Math.min(.05,raw);last=now;
+ if(raw<.25&&pr>1){fAcc+=raw;if(++fN>=120){if(fAcc/fN>1/45){pr=Math.max(1,pr-.25);renderer.setPixelRatio(pr);resize()}fAcc=fN=0}}if(coarse&&innerHeight>innerWidth&&state!=='title'){render();return}if(state==='knock')dt*=.45;if(state==='cine')dt*=cine.ts;update(dt);render()}
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- const v=renderer.getDrawingBufferSize(new T.Vector2()),lw=Math.max(1,renderer.getPixelRatio()*1.1);nTarget.setSize(v.x,v.y);inkMat.uniforms.px.value.set(lw/v.x,lw/v.y)}
+ const v=renderer.getDrawingBufferSize(new T.Vector2()),lw=Math.max(1,renderer.getPixelRatio()*(coarse?1.5:1.1));nTarget.setSize(v.x,v.y);inkMat.uniforms.px.value.set(lw/v.x,lw/v.y)}
 addEventListener('resize',resize);resize();
 
 /* ---------- input ---------- */
@@ -1364,6 +1379,17 @@ for(const b of document.querySelectorAll('[data-k]')){const k=b.dataset.k;
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 $('go').onclick=start;$('again').onclick=start;$('offer').onclick=takeOffer;
+/* ---------- phones: no pinch zoom, fullscreen ---------- */
+for(const ev of['gesturestart','gesturechange','dblclick'])document.addEventListener(ev,e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+function goFS(){const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(!rf)return false;
+ const p=rf.call(de,{navigationUI:'hide'}),lock=()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});
+ p&&p.then?p.then(lock).catch(()=>{}):lock();return true}
+{const canFS=document.fullscreenEnabled||document.webkitFullscreenEnabled,iOS=/iP(hone|od)/.test(navigator.userAgent)&&self===top;
+ $('fs').hidden=!canFS&&!iOS;
+ $('fs').onclick=()=>{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else if(!goFS()){$('fsTip').hidden=false;setTimeout(()=>$('fsTip').hidden=true,6000)}};
+ const sync=()=>$('fsP').setAttribute('d',fsEl()?'M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6':'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6');
+ document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync)}
 
 /* ---------- menu and shop ---------- */
 function showMenu(){for(const id of['over','shop','how'])$(id).hidden=true;if(state!=='title'){reset();state='title'}board.visible=false;
