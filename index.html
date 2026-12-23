@@ -100,17 +100,17 @@ button:disabled{opacity:.6;cursor:wait}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
 .stats div{background:var(--w);border:3px solid var(--k);border-radius:10px;padding:6px 8px 4px;text-align:center;font-weight:900;font-size:13px}
 .stats b{display:block;font:400 26px 'Luckiest Guy',Impact,sans-serif}
-#touch,.tc{display:none}
-@media (pointer:coarse){
- #touch{display:flex;position:fixed;left:12px;right:12px;bottom:14px;justify-content:space-between;align-items:flex-end;pointer-events:none}
- #touch>div{display:flex;gap:10px;pointer-events:auto}
- #touch .pad{display:grid;grid-template-columns:repeat(3,48px);gap:8px}
- .tb{width:66px;height:66px;border-radius:50%;padding:0;font-size:20px;touch-action:none;opacity:.72}
- .tb:active,.tb.on{opacity:1}
- .pad .tb{width:48px;height:48px;font-size:13px;background:var(--y);color:var(--k)}
- .pad .big{grid-column:1/-1;width:100%;height:62px;border-radius:16px;background:var(--r);color:#fff;font-size:22px}
- .kb,#hint{display:none}.tc{display:block}
-}
+.tc{display:none}
+@media (pointer:coarse){.kb,#hint{display:none}.tc{display:block}}
+/* phones: drag on the left to steer (a stick appears under the thumb); the right side reads taps and swipes */
+#stick{position:fixed;left:0;top:0;width:104px;height:104px;margin:-52px 0 0 -52px;border:3px solid rgba(255,253,246,.75);border-radius:50%;background:rgba(26,26,26,.18);pointer-events:none;z-index:3}
+#stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,253,246,.9);border:3px solid var(--k)}
+#stick[hidden],#thint[hidden]{display:none}
+#thint{position:fixed;inset:0;display:grid;grid-template-columns:45% 55%;pointer-events:none;z-index:2}
+#thint div{display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;font:400 22px/1.1 'Luckiest Guy',Impact,sans-serif;color:#fff;-webkit-text-stroke:1.5px var(--k);paint-order:stroke fill;text-shadow:3px 3px 0 var(--k);background:rgba(26,26,26,.12)}
+#thint div+div{border-left:3px dashed rgba(255,253,246,.7)}
+#thint small{font:900 14px Nunito,sans-serif;-webkit-text-stroke:0;text-shadow:none;background:var(--k);color:var(--y);border-radius:8px;padding:3px 9px}
+#airT{position:fixed;left:8px;right:8px;bottom:16%;text-align:center;pointer-events:none;font:400 clamp(24px,4.5vw,40px)/1 'Luckiest Guy',Impact,sans-serif;color:#7dfcff;-webkit-text-stroke:2px var(--k);paint-order:stroke fill;text-shadow:3px 3px 0 var(--k)}
 
 /* menu, shop, results */
 .menu{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 12px}
@@ -146,14 +146,7 @@ button.alt{background:var(--w);color:var(--k)}
 #rot b{display:block;margin-top:12px;font:400 30px/1.1 'Luckiest Guy',Impact,sans-serif}
 @keyframes tilt{from{transform:rotate(0)}to{transform:rotate(-90deg)}}
 @media (pointer:coarse) and (orientation:portrait){#rot{display:grid}}
-body.menu #hud{visibility:hidden}body:not(.play) #touch{display:none}
-@media (pointer:coarse){
- #touch{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));z-index:3}
- #touch .left{display:grid;gap:10px;justify-items:start}
- #touch .left>div{display:flex;gap:10px}
- #touch .pw{width:54px;height:54px;font-size:15px;background:var(--w);color:var(--k)}
- #touch .pw.on{background:var(--y);box-shadow:0 0 14px 4px #ffd21f}
-}
+body.menu #hud{visibility:hidden}body:not(.play) #stick,body:not(.play) #thint{display:none}
 /* short screens: phones on their side */
 @media (max-height:520px){
  #hud{inset:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) auto max(10px,env(safe-area-inset-left));gap:6px}
@@ -171,8 +164,7 @@ body.menu #hud{visibility:hidden}body:not(.play) #touch{display:none}
  #cq{transform:translate(-50%,-50%) scale(.78)}
  .card>div{padding:14px 18px 16px;box-shadow:6px 6px 0 var(--r)}
  h1{font-size:32px}.lede{font-size:15px;margin-bottom:10px}
- #touch .tb{width:56px;height:56px}#touch .pad .tb{width:44px;height:44px}#touch .pad .big{width:100%;height:50px}#touch .pw{width:50px;height:50px}
- #touch .pad{grid-template-columns:repeat(3,44px)}
+ #thint div{font-size:18px}#airT{bottom:44px;font-size:24px}
 }
 @media (orientation:landscape) and (max-height:520px){.card{justify-items:start;padding-left:max(16px,env(safe-area-inset-left))}.card>div{width:min(460px,58vw)}#over{justify-items:center}#over>div{width:min(560px,86vw)}}
 </style>
@@ -197,11 +189,10 @@ body.menu #hud{visibility:hidden}body:not(.play) #touch{display:none}
 <div id="ct" hidden><b id="ctB">The Manager</b><span id="ctS"></span></div>
 <div id="cq" hidden><div id="cqR"><b id="cqK">K</b></div><span id="cqW">Launch</span></div>
 <div id="qte" hidden><b id="qteK">J</b><span id="qteA">◀</span><div><i id="qteFill"></i></div></div>
-<div id="hint">← → steer · Space jump · J K L tricks · Q bark · R zoomies · E specials · M mute</div>
-<div id="touch">
- <div class="left"><div><button class="tb pw" id="pBark" data-k="bark">Bark</button><button class="tb pw" id="pZoom" data-k="zoom">Zoom</button></div><div><button class="tb" data-k="L" aria-label="Steer left">◀</button><button class="tb" data-k="R" aria-label="Steer right">▶</button></div></div>
- <div class="pad"><button class="tb" data-k="flip">Flip</button><button class="tb" data-k="spin">Spin</button><button class="tb" data-k="back">Back</button><button class="tb big" data-k="jump">Jump</button></div>
-</div>
+<div id="hint">← → steer · Space jump · J K L tricks · ↓ duck · Q bark · R zoomies · E specials · M mute</div>
+<div id="stick" hidden><i></i></div>
+<div id="thint" hidden><div>Drag to steer<small>left thumb</small></div><div>Tap to jump<small>swipe ← flip · ↑ spin · → backflip · ↓ bark</small></div></div>
+<div id="airT"></div>
 <section class="card" id="title"><div>
  <h1>Clean-up on Aisle 5</h1>
  <p class="lede">One good dog. One giant pile of tennis balls. One wet-floor sign. Surf the whole store, take down three bosses and make it out the front door.</p>
@@ -214,17 +205,19 @@ body.menu #hud{visibility:hidden}body:not(.play) #touch{display:none}
  <div class="ctl kb">
   <span><kbd>←</kbd><kbd>→</kbd></span><span>Steer (or A / D)</span>
   <span><kbd>Space</kbd></span><span>Jump. Yellow sign: hop it. Red sign: go around</span>
-  <span><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></span><span>Kickflip, 360 spin, backflip in the air. Finish before you land</span>
+  <span><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></span><span>Kickflip (quick), 360 spin, backflip (needs big air). Finish just before you land for a Perfect: extra points and speed</span>
+  <span><kbd>↓</kbd></span><span>Duck in the staff corridor. In the air: drop fast</span>
+  <span>Big Air ramp</span><span><kbd>←</kbd><kbd>→</kbd> spin, <kbd>↑</kbd><kbd>↓</kbd> flip, <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>Space</kbd> grab. Land with the board flat</span>
   <span><kbd>Space</kbd> by a shelf</span><span>Grind the rail, jump again for the shelf top</span>
   <span><kbd>Q</kbd></span><span>Bark Blast: clears the aisle ahead and hurts bosses. Costs 1 charge</span>
   <span><kbd>R</kbd></span><span>Zoomies: smash through everything for a few seconds. Costs 3 charges</span>
   <span><kbd>E</kbd></span><span>Specials: 30 treats without a hit brings out the manager, and security on your tail can be pranked. Then hit the keys on screen</span>
  </div>
  <div class="tc">
-  <p class="lede">Steer with ◀ ▶, tap Jump, then Flip, Spin or Back in the air. Jump next to a shelf to grind.</p>
-  <p class="lede">Bark clears the aisle ahead (1 charge). Zoom smashes through everything (3 charges). Tap the special when it pops up, then the buttons it asks for.</p>
+  <p class="lede">Drag anywhere on the left to steer. Tap the right side to jump. Swipe ← kickflip, ↑ spin, → backflip: on the ground it jumps and tricks in one go. Finish a trick just before you land for a Perfect.</p>
+  <p class="lede">Swipe ↓ for Bark Blast (1 charge), or Zoomies when all 3 are full. In the staff corridor swipe ↑ to jump and ↓ to duck. On the Big Air ramp, drag to flip and spin and swipe to grab. Prompts and pipes: swipe the way the arrow points.</p>
  </div>
- <p class="lede" style="font-size:15px">Tricks, grinds and treats charge the Bark meter and build speed. The basement is a balance game, the freezer is ice, the checkout belts are rails, and every lap of the store ends in a boss. Beat all three and surf out the exit. Every treat you grab is banked for the shop.</p>
+ <p class="lede" style="font-size:15px">Tricks, grinds and treats charge the Bark meter and build speed. The basement is a balance game, the freezer is ice, the staff corridor is a side-on dash, the checkout belts are rails, the garden centre has a mega ramp, and every lap of the store ends in a boss. Beat all three and surf out the exit. Every treat you grab is banked for the shop.</p>
  <button class="alt back">Back</button>
 </div></section>
 <section class="card" id="shop" hidden><div>
@@ -260,12 +253,12 @@ const railAt=z=>Math.abs(z-Math.round(z/CH)*CH)<RAIL_LEN/2;
 // grind levels: the chrome bumper rail (gaps between aisles) and the shelf tops (continuous, with overstock to hop)
 // y = height of the grind surface; jump = pop off it (the rail pop is big enough to reach the top)
 const GL=[{x:RAIL_X,y:RAIL_Y+.07,n:'Rail grind',on:railAt,pts:1,jump:15},{x:HALF+.12,y:TOP_Y,n:'Top-shelf grind',on:()=>true,pts:1.6,jump:8.5}];
-// run layout: every 40-unit chunk k belongs to a section. n aisle, b collapsed floor (pipes), f freezer, c checkout, x scrubber boss
+// run layout: every 40-unit chunk k belongs to a section. n aisle, b collapsed floor (pipes), f freezer, s staff corridor (side view), c checkout, g garden centre (big air ramp), x boss
 // the run is three laps of the store (one boss each), then the exit (e): the front doors and the parking lot
-const CYCLE='nnnbbbbnnfffnncccnnxxxxxxxxxxxxn',EXIT_K=3+3*CYCLE.length,EXIT_Z=-EXIT_K*CH+CH/2,secOf=k=>k<3?'n':k>=EXIT_K?'e':CYCLE[(k-3)%CYCLE.length],secAt=z=>secOf(Math.round(-z/CH)),floorAt=z=>secAt(z)!=='b';
+const CYCLE='nnnbbbbnnfffnssssnncccnggggnxxxxxxxxxxxxn',EXIT_K=3+3*CYCLE.length,EXIT_Z=-EXIT_K*CH+CH/2,secOf=k=>k<3?'n':k>=EXIT_K?'e':CYCLE[(k-3)%CYCLE.length],secAt=z=>secOf(Math.round(-z/CH)),floorAt=z=>secAt(z)!=='b';
 // z of a section's front (dir 1) or back (dir -1) edge
 function secEdge(z,dir){let k=Math.round(-z/CH);const s=secOf(k);while(secOf(k-dir)===s)k-=dir;return -k*CH+dir*CH/2}
-const SECMSG={b:["The floor's cracking!",matchMedia('(pointer:coarse)').matches?'Balance with ◀ ▶, tap the prompt to switch pipes':'Balance with ← →, hit J K L to switch pipes'],f:['Frozen foods','Slippery ice. Watch the freezer doors'],c:['Checkout lanes','Grind the belts past the scanners'],e:['The exit!','Surf out the front doors']};
+const SECMSG={b:["The floor's cracking!",matchMedia('(pointer:coarse)').matches?'Drag left side to balance, swipe toward the next pipe':'Balance with ← →, hit J K L to switch pipes'],s:['Staff only!',matchMedia('(pointer:coarse)').matches?'Swipe ↑ to jump, ↓ to duck':'↑ or Space to jump, ↓ to duck'],g:['Garden centre','Mega ramp ahead. Go big!'],f:['Frozen foods','Slippery ice. Watch the freezer doors'],c:['Checkout lanes','Grind the belts past the scanners'],e:['The exit!','Surf out the front doors']};
 const coarse=matchMedia('(pointer:coarse)').matches,fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 
 /* ---------- renderer & scene ---------- */
@@ -332,6 +325,15 @@ function fillProducts(bm,cm){
    z+=.12}}
  bm.count=bi;cm.count=ci;
 }
+// staff corridor: concrete wall with stencils, pipes and boxes; garden centre: lawn, flag poles, plants, open sky
+const corTex=tex(512,256,(g,w,h)=>{g.fillStyle='#d9d2e3';g.fillRect(0,0,w,h);g.strokeStyle='#bdb3cc';g.lineWidth=3;for(let y=0;y<h;y+=32)for(let x=(y/32%2)*32;x<w;x+=64)g.strokeRect(x,y,64,32);
+ g.fillStyle='#ffd21f';g.fillRect(0,h-44,w,44);g.fillStyle='#1a1a1a';for(let x=-40;x<w;x+=40){g.beginPath();g.moveTo(x,h);g.lineTo(x+20,h);g.lineTo(x+44,h-44);g.lineTo(x+24,h-44);g.fill()}
+ g.fillStyle='#e4002b';g.textAlign='center';g.font='58px '+IMP;g.fillText('STAFF ONLY',w/2,118);g.fillStyle='#2a2a33';g.font='26px '+IMP;g.fillText('NO DOGS · NO BALLS · NO FUN',w/2,156)},[2,1]);
+const concTex=tex(128,128,(g,w)=>{g.fillStyle='#9c97a6';g.fillRect(0,0,w,w);g.strokeStyle='#857f90';g.lineWidth=3;g.strokeRect(0,0,w,w);g.fillStyle='#ffd21f';g.fillRect(w*.86,0,6,w)},[2,CH/4]);
+const lawnTex=tex(64,64,(g,w)=>{g.fillStyle='#62d65a';g.fillRect(0,0,w,w);g.fillStyle='#49bd45';g.fillRect(0,0,w,w/2)},[1,CH/4]);
+const corWallMat=std(0xffffff,{map:corTex}),concMat=std(0xffffff,{map:concTex}),lawnMat=std(0xffffff,{map:lawnTex}),boxM=std(0xc79a63),corPipeM=[std(0xc8743a),std(0x8d99a6)];
+const gCorWall=new T.PlaneGeometry(CH,8),gCorPipe=new T.CylinderGeometry(.16,.16,CH,10).rotateX(Math.PI/2),gPole=new T.CylinderGeometry(.14,.14,22,8),gBanner=new T.PlaneGeometry(1.6,3.4),gPot=new T.CylinderGeometry(.45,.33,.7,12),gBush=new T.SphereGeometry(.7,12,10);
+const poleMat=std(0xe9eef2),potM=std(0xd2691e),bushM=std(0x2fae4a),bannerMats=[0xff2e88,0x00e5ff,0xa6ff00].map(c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));
 function makeChunk(){
  const g=new T.Group(),inn=new T.Group();g.add(inn);scene.add(g); // inn: everything the parking lot does not have
  const add=(geo,m,x,y,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);inn.add(o);return o};
@@ -357,18 +359,24 @@ function makeChunk(){
   for(let z=-CH/2;z<=CH/2;z+=2.5){const m=new T.Mesh(gMull,frameMat);m.position.set(s*(HALF+.05),2.55,z);frz.add(m)}}
  for(let z=-15;z<20;z+=10){const b=new T.Mesh(gBeam,beamMat);b.position.set(0,-1.5,z);pit.add(b)}
  const deb=z=>{const d=new T.Group();for(let i=0;i<8;i++)mk(gTile,tileMat,-4.8+i*1.37+rand(-.2,.2),-rand(.1,.7),z+rand(-.7,.7),d).rotation.set(rand(-.7,.7),rand(-.4,.4),rand(-.6,.6));pit.add(d);return d};
- return{g,inside:inn,sign,k:-1,floor:f,pit,frz,debF:deb(CH/2),debB:deb(-CH/2),backM,kickM,postM};
+ const cor=new T.Group(),air=new T.Group();g.add(cor,air);
+ {const w=new T.Mesh(gCorWall,corWallMat);w.position.set(-3.4,4,0);w.rotation.y=Math.PI/2;w.receiveShadow=true;cor.add(w);
+  mk(gCorPipe,corPipeM[0],-3.15,5.6,0,cor);mk(gCorPipe,corPipeM[1],-3.15,6.2,0,cor);
+  for(let i=0;i<4;i++){const z=rand(-18,18);mk(gBox,boxM,-2.8,.35,z,cor).scale.set(.8,.7,rand(.8,1.4));if(Math.random()<.5)mk(gBox,boxM,-2.85,1,z,cor).scale.set(.7,.6,.8)}}
+ for(const sd of[-1,1]){for(let z=-15;z<20;z+=10){mk(gPole,poleMat,sd*12,11,z,air);const b=new T.Mesh(gBanner,bannerMats[(z+15)/10%3]);b.position.set(sd*12,19.5,z+.9);b.rotation.y=Math.PI/2;air.add(b)}
+  for(let z=-16;z<20;z+=8){mk(gPot,potM,sd*5,.35,z,air);mk(gBush,bushM,sd*5,1.05,z,air).scale.y=.85}}
+ return{g,inside:inn,sign,k:-1,floor:f,pit,frz,cor,air,debF:deb(CH/2),debB:deb(-CH/2),backM,kickM,postM};
 }
 // bold shelving colours: [back panel, kick plate + uprights]; normal aisles cycle, sections have their own
 const SHELF={n:[[0x2b59ff,0xff2e88],[0xff2e88,0xffd23f],[0x00c2a8,0xff7a00],[0x8a2be2,0xa6ff00],[0xff7a00,0x2b59ff],[0x13c4ff,0xff2e88]],
  b:[0x3a2a5c,0xffd23f],f:[0xbfeaff,0x2b59ff],c:[0x19d38a,0xffd23f],x:[0xff2e88,0x8a2be2]};
 // sky/fog colour per section, blended as you travel
-const SKY={n:0xffe45c,b:0x4a2275,f:0x9be8ff,c:0x8fffc4,x:0xff5aa8,e:0xff8a5c};
+const SKY={n:0xffe45c,b:0x4a2275,f:0x9be8ff,s:0xffb347,c:0x8fffc4,g:0x7fd8ff,x:0xff5aa8,e:0xff8a5c};
 const chunks=Array.from({length:NCH},makeChunk);
 function placeChunk(c,k){c.g.position.z=-k*CH;if(c.k===k)return;c.k=k;const s=secOf(k);
  if(c.sign.material.map)c.sign.material.map.dispose();c.sign.material.map=aisleTex(5+k,s,k>=3&&s==='n'?THEMES[themeOf(k)].n:'');c.sign.material.needsUpdate=true;
  const pal=SHELF[s]||SHELF.n[k%SHELF.n.length];c.backM.color.setHex(pal[0]);c.kickM.color.setHex(pal[1]);c.postM.color.setHex(pal[1]);
- c.floor.visible=s!=='b';c.floor.material=s==='f'?iceMat:s==='e'?lotMat:floorMat;c.inside.visible=s!=='e';c.pit.visible=s==='b';c.frz.visible=s==='f';
+ c.floor.visible=s!=='b';c.floor.material=s==='f'?iceMat:s==='e'?lotMat:s==='s'?concMat:s==='g'?lawnMat:floorMat;c.inside.visible=!'esg'.includes(s);c.pit.visible=s==='b';c.frz.visible=s==='f';c.cor.visible=s==='s';c.air.visible=s==='g';
  c.debF.visible=s==='b'&&secOf(k-1)!=='b';c.debB.visible=s==='b'&&secOf(k+1)!=='b'}
 
 /* ---------- the way out: front wall with sliding doors at EXIT_Z, lamp posts in the parking lot ---------- */
@@ -435,7 +443,7 @@ function makeDog(fc=0xe8892a,sc=0x7a3a12,ac=0x00b8d4,bc=0xe4002b){
  return{d,head,ears,legs,tail,tail2,jaw};
 }
 const rig=new T.Group(),pivot=new T.Group(),inner=new T.Group();
-pivot.position.y=.9;inner.position.y=-.9;rig.add(pivot);pivot.add(inner);scene.add(rig);
+pivot.position.y=.9;inner.position.y=-.9;pivot.rotation.order='YXZ';rig.add(pivot);pivot.add(inner);scene.add(rig);
 const yel=std(0xffd21f,{roughness:.45}),signMat=std(0xffffff,{map:signTex,roughness:.45});
 const gBoard=new T.BoxGeometry(1.25,.1,2),boardM=[yel,yel,signMat,yel,yel,yel]; // the pups' boards
 // your own board and dog wear what you equipped in the shop
@@ -566,11 +574,13 @@ const dodgeSign=signMatOf((g,w)=>{g.beginPath();g.arc(w/2,w/2,58,0,TAU);g.fillSt
  g.fillStyle='#fff';g.fillRect(w/2-8,30,16,44);g.beginPath();g.arc(w/2,90,9,0,TAU);g.fill()});
 const stripeTex=c=>tex(64,64,(g,w)=>{g.fillStyle=c;for(let i=-w;i<w*2;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i+8,0);g.lineTo(i+8-w,w);g.lineTo(i-w,w);g.fill()}g.strokeStyle=c;g.lineWidth=7;g.strokeRect(3,3,w-6,w-6)});
 const floorMark=c=>new T.MeshBasicMaterial({map:stripeTex(c),transparent:true,opacity:.9,depthWrite:false});
-const jumpFloor=floorMark('#ffd23f'),dodgeFloor=floorMark('#ff1f3d'),gMarkFloor=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+const duckSign=signMatOf((g,w)=>{g.beginPath();g.arc(w/2,w/2,56,0,TAU);g.fillStyle='#00e5ff';g.fill();g.lineWidth=10;g.strokeStyle='#1a1a1a';g.stroke();
+ g.fillStyle='#1a1a1a';g.beginPath();g.moveTo(w/2,96);g.lineTo(w/2+27,60);g.lineTo(w/2+10,60);g.lineTo(w/2+10,30);g.lineTo(w/2-10,30);g.lineTo(w/2-10,60);g.lineTo(w/2-27,60);g.closePath();g.fill()});
+const jumpFloor=floorMark('#ffd23f'),dodgeFloor=floorMark('#ff1f3d'),duckFloor=floorMark('#00e5ff'),gMarkFloor=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 const JUMP=new Set(['cans','melons','crate','cone','bball','top']),DODGE=new Set(['tower','door']);
-function markers(o,dx=0){const low=JUMP.has(o.kind);if(!low&&!DODGE.has(o.kind))return;const g=o.grp,list=[];
- const sp=new T.Sprite(low?jumpSign:dodgeSign);sp.scale.set(1.15,1.15,1);sp.position.set(dx,(o.kind==='door'?2.7:o.h)+.8,0);sp.layers.set(1);g.add(sp);list.push(sp);
- if(o.kind!=='door'&&o.kind!=='bball'){const f=new T.Mesh(gMarkFloor,low?jumpFloor:dodgeFloor);f.scale.set(o.hw*2+.5,1,o.hd*2+1.6);f.position.set(dx,.025,.5);f.layers.set(1);g.add(f);list.push(f)}
+function markers(o,dx=0){const low=JUMP.has(o.kind),duck=o.kind==='bar';if(!low&&!duck&&!DODGE.has(o.kind))return;const g=o.grp,list=[];
+ const sp=new T.Sprite(low?jumpSign:duck?duckSign:dodgeSign);sp.scale.set(1.15,1.15,1);sp.position.set(dx,duck?o.y0+1.6:(o.kind==='door'?2.7:o.h)+.8,0);sp.layers.set(1);g.add(sp);list.push(sp);
+ if(o.kind!=='door'&&o.kind!=='bball'){const f=new T.Mesh(gMarkFloor,low?jumpFloor:duck?duckFloor:dodgeFloor);f.scale.set(o.hw*2+.5,1,o.hd*2+1.6);f.position.set(dx,.025,.5);f.layers.set(1);g.add(f);list.push(f)}
  o.mk=list}
 function addDoor(s,z){const g=new T.Group(),pv=new T.Group();g.add(pv);mk(gDoor,doorMat,0,1.35,0,pv).castShadow=false;mk(gHandleV,railMat,-s*.07,1.3,-1.25,pv);
  g.position.set(s*(HALF-.04),0,z);const o=put(g,{kind:'door',x:s*HALF,z:z-.4,s,pv,op:0,hw:.65,hd:.6,h:0});markers(o,-s*.7);o.mk[0].visible=false;return o}
@@ -582,10 +592,35 @@ function add(kind,x,z,y=0,type){let g,o;
  else if(kind==='tow'){g=OB.cart[3]();g.rotation.y=0;mk(gFlagPole,metal,.55,2.3,.95,g);const fl=new T.Mesh(gFlag,boostMat);fl.position.set(.55,2.75,.95);g.add(fl);o={hw:.8,hd:1,h:2.3,spd:Math.max(P.S,16)*.55}}
  else if(kind==='pup'){const p=pups.find(p=>!p.used);if(!p)return null;p.used=true;g=p.g;g.rotation.set(0,0,0);o={hw:.7,hd:1,h:2.4,spd:Math.max(P.S,16)*.7,pup:p,bumped:0,sq:0}}
  else if(kind==='spill'){g=mkSpill(type);o={hw:1.1,hd:1.4,h:0,type}}
+ else if(kind==='bar'){g=new T.Group();const y0=1.45;mk(gBar,barMat,0,y0+.45,0,g);for(const sd of[-1,1])mk(gChain,metal,sd*2.6,(y0+7.9)/2,0,g).scale.y=6.1-y0;o={hw:3,hd:.3,h:0,y0}} // duck under it
  else if(kind==='bball'){g=new T.Group();const b=mk(gBBall,bballMat,0,.6,0,g);o={hw:.6,hd:.6,h:1.2,spd:-9,spinner:b}} // rolls toward you
  else if(kind==='vent'){g=new T.Group();mk(gGrate,grateMat,0,.03,0,g);const w=new T.Mesh(gWind,windMat);w.position.y=2.5;w.layers.set(1);g.add(w);o={hw:.8,hd:.8,h:0,fx:w}}
  else{const d=OB[kind];g=d[3]();o={hw:d[0],hd:d[1],h:d[2]}}
  g.position.set(x,y,z);const r=put(g,Object.assign(o,{kind,x,y,z}));markers(r);return r}
+const gBar=new T.BoxGeometry(6,.9,.5),barMat=std(0xffffff,{map:hazTex}),gChain=new T.BoxGeometry(.08,1,.08);
+// staff corridor (side view): everything sits on one line; jump the low stuff, duck the hanging bars
+let sideLast=0;
+function sideRow(z){if(secAt(z+22)!=='s'||secAt(z-24)!=='s')return; // the camera swings round here: keep it clear
+ const r=sideLast-z<12?.95:Math.random(); // never two obstacles closer than 12: a low box under a bar can't be passed
+ if(r<.9)sideLast=r<.76?z:z-9;
+ if(r<.38){add(pick(LOW),0,z);for(let j=0;j<5;j++){const dz=(j-2)*2;add('treat',0,z+dz,1.3+1.3*(1-(dz/5)**2))}}
+ else if(r<.76){add('bar',0,z);for(let j=0;j<4;j++)add('treat',0,z+3-j*2,.9)}
+ else if(r<.9){add(pick(LOW),0,z);add('bar',0,z-9)} // jump, swipe down to drop, then duck
+ else for(let j=0;j<5;j++)add('treat',0,z-j*2.2,1.15)}
+// garden centre: one mega kicker per visit, a banner to fly over, a landing pad, treats along the flight line
+const KL=10,KH=4,KW=HALF*2;
+const gKicker=(()=>{const sh=new T.Shape();sh.moveTo(0,0);for(let i=1;i<=16;i++){const q=i/16;sh.lineTo(q*KL,KH*q*q)}sh.lineTo(KL,0);sh.closePath();return new T.ExtrudeGeometry(sh,{depth:KW,bevelEnabled:false}).rotateY(Math.PI/2).translate(-KW/2,0,KL/2)})();
+const kickSide=std(0xff2e88);
+const bigTex=tex(512,128,(g,w,h)=>{g.fillStyle='#ff2e88';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.textAlign='center';g.font='92px '+IMP;g.fillText('BIG AIR',w/2,100);g.strokeStyle='#1a1a1a';g.lineWidth=10;g.strokeRect(5,5,w-10,h-10)});
+const landTex=tex(256,256,(g,w)=>{for(const[r,c]of[[124,'#fffdf6'],[100,'#ff2e88'],[76,'#fffdf6'],[52,'#ff2e88']]){g.beginPath();g.arc(w/2,w/2,r,0,TAU);g.fillStyle=c;g.fill()}g.fillStyle='#1a1a1a';g.textAlign='center';g.font='44px '+IMP;g.fillText('LAND',w/2,w/2+16)});
+const padMat=new T.MeshBasicMaterial({map:landTex,transparent:true,depthWrite:false}),gPad=new T.CircleGeometry(3.6,40).rotateX(-Math.PI/2);
+let bigKey=null;
+function bigRow(z){const e=secEdge(z,1);if(bigKey===e)return;bigKey=e;treatLine(0,e-6);
+ const zc=e-34,g=new T.Group();mk(gKicker,[kickSide,rampMat],0,0,0,g);g.position.z=zc;put(g,{kind:'kicker',x:0,z:zc,hw:KW/2,hd:KL/2,h:0,H:KH});
+ const ban=new T.Group(),bn=new T.Mesh(new T.PlaneGeometry(11,2.6),new T.MeshBasicMaterial({map:bigTex,side:T.DoubleSide}));bn.position.y=10.5;ban.add(bn);for(const sd of[-1,1])mk(gPole,poleMat,sd*5.7,11,0,ban);
+ ban.position.z=zc-38;put(ban,{kind:'deco',x:0,z:zc-38,hw:0,hd:0,h:0});
+ const pad=new T.Group(),pm=new T.Mesh(gPad,padMat);pm.position.y=.03;pm.layers.set(1);pad.add(pm);pad.position.z=zc-KL/2-72;put(pad,{kind:'deco',x:0,z:zc-KL/2-72,hw:0,hd:0,h:0});
+ const zt=zc-KL/2;for(let i=1;i<=8;i++){const tt=i*.3;add('treat',0,zt-24*tt,KH+1.2+21*tt-7.5*tt*tt)}} // +1.2: treats are caught at the dog's middle, not the board
 // one-lane extras scattered through the aisles
 function feature(k,x,z){
  if(k==='spill')add('spill',x,z,0,pick(['milk','milk','honey','marbles']));
@@ -613,6 +648,8 @@ function row(z){
  if(sec==='e')return; // the parking lot is empty
  if(sec==='b'){pipeRow(z);return}
  inPipes=false;
+ if(sec==='s'){sideRow(z);return}
+ if(sec==='g'){bigRow(z);return}
  if(sec==='c'){beltRow(z);return}
  const lanes=[-3,0,3].sort(()=>Math.random()-.5);
  if(sec==='x'){if(Math.random()<.4)add(pick(LOW),lanes[0],z);treatLine(lanes[1],z);return}
@@ -638,7 +675,7 @@ const THEMES={
  treats:{n:'Treat rush',tip:'Grab them all. Every 25 treats gives a life back'},
  rails:{n:'Rail aisle',tip:'Jump by a shelf to grind, jump again for the top shelf'},
  hops:{n:'Hop course',tip:'Jump the low stuff for the treats above it'},
- carts:{n:'Cart convoy',tip:'Run into a rolling cart to get towed. Space to launch'},
+ carts:{n:'Cart convoy',tip:'Run into a rolling cart to get towed. '+(coarse?'Tap':'Space')+' to launch'},
  spills:{n:'Spill zone',tip:'Milk speeds you up. Honey and marbles do not'},
  vents:{n:'Updrafts',tip:'Roll over a floor vent for huge air. Trick time'},
  pups:{n:'Dog pack',tip:'Land on a dog for a big bounce'},
@@ -735,7 +772,7 @@ const bear=(()=>{const g=new T.Group(),fur=std(0x13c4ff),belly=std(0xfff36b),dar
 
 // every boss runs the same chase: charge ahead and drop things, then brake so you can catch up and hit it
 const BOSSES=[
- {id:'scrubber',name:'Scrub-o-tron 3000!',short:'Scrubber',tip:'Jump into its bumper or stomp it. 3 hits!',w:3.3,top:2.5,m:{g:boss.g,bumper:boss.bumper,beacon:boss.beacon,spin:boss.brushes},
+ {id:'scrubber',name:'Scrub-o-tron 3000!',short:'Scrubber',tip:'Jump into its bumper or stomp it. Tricks hit harder. 3 hits!',w:3.3,top:2.5,m:{g:boss.g,bumper:boss.bumper,beacon:boss.beacon,spin:boss.brushes},
   hurt:'Scrubbed!',down:'Scrubber down!',brake:'Bumper exposed!',dropT:[.9,1.4],drop:(x,z)=>Math.random()<.5?add('cone',x,z):add('spill',x,z,0,'suds')},
  {id:'forklift',name:'Forklift Fury!',short:'Forklift',tip:'It swerves and drops pallets. Jump into its back. 3 hits!',w:1.6,top:3,m:forklift,swerve:true,
   hurt:'Forked!',down:'Forklift totaled!',brake:'It stalled!',dropT:[1.3,1.9],drop:(x,z)=>add(Math.random()<.6?'tower':'crate',boss.x,z)},
@@ -764,9 +801,11 @@ const cineRamp=mk(gRamp,rampMat);cineRamp.visible=false;scene.add(cineRamp);
 /* ---------- state ---------- */
 const P={};let state='title',t=0,last=0,shake=0,pileOn=false,best=0,jumpBuf=0,muted=false,overShown=false,rideH=0;
 const keys={};
-const TR={flip:{n:'Kickflip',d:.42,pts:100},spin:{n:'360 Pup Spin',d:.5,pts:150},back:{n:'Backflip',d:.62,pts:250}};
+// quick and safe, medium, slow and big (a plain jump is too short for a backflip: ramps, vents, rail pops). m = speed, b = Bark charge
+const TR={flip:{n:'Kickflip',d:.38,pts:100,m:.5,b:.15,tr:1},spin:{n:'360 Pup Spin',d:.55,pts:200,m:.9,b:.3,tr:1},back:{n:'Backflip',d:.9,pts:400,m:1.6,b:.5,tr:1}};
+const GRABS={L:'Nose grab',U:'Indy',R:'Tail grab',D:'Superdog'},SW={L:'flip',U:'spin',R:'back'};
 const HYPE=['Sick!','Rad!','Good boy!','Pawsome!','Tubular!','Woof!','Clean!','Gnarly!'];
-const HINT=coarse?'Jump, then Flip, Spin or Back in the air':'Space to jump · J K L for tricks';
+const HINT=coarse?'Tap right to jump · swipe for tricks':'Space to jump · J K L for tricks';
 
 let ac=null;
 function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
@@ -799,20 +838,20 @@ let popT=-9;
 let barkKey='';
 function barkHud(){const on=state==='surf',k=on?(P.bark*10|0)+'|'+(P.zoom>0):'';if(k===barkKey)return;barkKey=k;$('barkTag').hidden=!on;if(!on)return;
  [...$('bark').children].forEach((p,i)=>{const f=clamp(P.bark-i,0,1);p.style.setProperty('--f',f*100+'%');p.classList.toggle('full',f>=1)});
- $('barkTag').classList.toggle('zoom',P.bark>=3);$('pBark').classList.toggle('on',P.bark>=1);$('pZoom').classList.toggle('on',P.bark>=3)}
+ $('barkTag').classList.toggle('zoom',P.bark>=3)}
 function popup(main,sub='',cls='',minor=false){if(minor&&t-popT<.9)return;if(!minor)popT=t;for(const[id,txt]of[['pop',main],['sub',sub]]){const e=$(id);e.textContent=txt;e.className='';void e.offsetWidth;e.className='show '+cls}}
 
 function reset(){
  for(const o of objs)drop(o);objs=[];nextZ=PILE_Z-48;inPipes=false;
  Object.assign(P,{x:0,y:0,z:0,vx:0,vy:0,S:0,grounded:true,onRamp:null,invuln:0,stun:0,lives:3,score:0,treats:0,dist:0,combo:1,air:[],trick:null,queue:null,squash:0,timer:0,roll:0,trailT:0,
-  gs:null,gp:0,gT:0,gcd:0,mom:0,bal:0,balV:0,hop:null,qte:null,pipes:0,offer:0,offerWait:0,offerK:'',guardCD:20,bark:0,barkTold:0,zoom:0,bosses:0,bank:0,nextCine:30,streak:0,floored:0,ck:-1,tow:null,towT:0,boost:0,wob:0,guard:40,whT:0,annT:8,force:null,forceN:0,secA:'n'});
+  gs:null,gp:0,gT:0,gcd:0,mom:0,bal:0,balV:0,hop:null,qte:null,pipes:0,offer:0,offerWait:0,offerK:'',guardCD:20,bark:0,barkTold:0,zoom:0,bosses:0,bank:0,nextCine:30,streak:0,floored:0,ck:-1,tow:null,towT:0,boost:0,wob:0,guard:40,whT:0,annT:8,force:null,forceN:0,secA:'n',pend:null,trickEnd:-9,duck:0,sideW:0,bigW:0,big:null,onKick:null});
  rideH=0;board.visible=false;board.rotation.set(0,0,0);carpet.visible=false;aSign.visible=true;pivot.rotation.set(0,0,0);dog.d.visible=true;
  for(const b of pile){b.p.copy(b.home);b.v.set(0,0,0)}pileOn=false;drawBalls(pileMesh,pile);
  for(const b of trail){b.p.set(0,-20,0);b.v.set(0,0,0)}
  ann=null;$('ann').hidden=true;$('qte').hidden=true;bossOff();
  cine=null;for(const id of['offer','cq','ct'])$(id).hidden=true;document.body.classList.remove('cine');scene.add(pkg);manager.g.visible=cineRamp.visible=pkg.visible=false;boss.done=false;guard.g.visible=false;
  bossN=0;guard.g.rotation.set(0,0,0);guard.g.position.y=0;puddle.visible=false;zoomRing.visible=false;wave.visible=false;waveT=0;exitDoor.op=0;
- themeMap=new Map();themeCount=0;rowN=0;seenTheme.clear();
+ themeMap=new Map();themeCount=0;rowN=0;seenTheme.clear();bigKey=null;sideLast=0;
  for(const c of chunks)c.k=-1;chunks.forEach(placeChunk);overShown=false;hud();
 }
 function start(){
@@ -820,7 +859,7 @@ function start(){
  audio();musicStart();
  // phones: go fullscreen and hold landscape where the browser allows it
  if(coarse&&!fsEl())goFS();
- for(const id of['title','over','shop','how'])$(id).hidden=true;reset();state='intro';woof();
+ for(const id of['title','over','shop','how'])$(id).hidden=true;reset();state='intro';woof();SAVE.runs=(SAVE.runs|0)+1;persist();
 }
 function startKnock(){
  state='knock';P.timer=0;aSign.visible=false;board.visible=true;carpet.visible=true;rideH=RIDE;P.y=-RIDE;P.vy=8;P.grounded=false;pileOn=true;shake=.4;
@@ -834,14 +873,14 @@ const chain=()=>P.air.map(a=>a.n).join(' + ');
 const shelfSurf=(l,side)=>({n:GL[l].n,x:side*GL[l].x,y:GL[l].y,pts:GL[l].pts,jump:GL[l].jump,on:GL[l].on,side,top:l===1});
 const objSurf=o=>({n:o.gn,x:o.x,y:o.gy,pts:o.gpts,jump:o.kind==='brail'?13:11.5,on:z=>!o.dead&&Math.abs(z-o.z)<o.len/2,obj:o,side:o.kind==='brail'?Math.sign(o.x):0});
 // the surface (if any) that catches a falling board
-function grindCatch(){if(P.vy>0||P.gcd>0)return null;const out=secAt(P.z)==='e';
+function grindCatch(){if(P.vy>0||P.gcd>0)return null;const out='esg'.includes(secAt(P.z));
  // chain pipes catch you at any x: the basement always pulls you onto the pipe path
  for(const o of objs)if(o.gy&&!o.dead&&(o.chain||Math.abs(P.x-o.x)<o.cw)&&Math.abs(P.z-o.z)<o.len/2){const gy=o.gy-RIDE;if(P.y<gy+.5&&P.y>gy-.45)return objSurf(o)}
  if(Math.abs(P.x)>3.9&&!out)for(const l of[1,0]){const g=GL[l],gy=g.y-RIDE;if(g.on(P.z)&&P.y<gy+.5&&P.y>gy-.45)return shelfSurf(l,Math.sign(P.x))}
  return null}
 function startGrind(s){
  if(P.trick){if(P.trick.t/P.trick.d<.82)return;P.air.push(TR[P.trick.k]);P.trick=null}
- P.queue=null;P.gs=s;P.gp=0;P.gT=0;P.vy=0;P.y=s.y-RIDE;P.grounded=false;P.onRamp=null;P.squash=.6;emit(10,1.2);carpet.visible=false;
+ P.queue=null;P.pend=null;P.gs=s;P.gp=0;P.gT=0;P.vy=0;P.y=s.y-RIDE;P.grounded=false;P.onRamp=null;P.squash=.6;emit(10,1.2);carpet.visible=false;
  const hopped=P.hop;P.hop=null;
  if(s.obj&&s.obj.kind==='pipe'&&!hopped){P.bal=0;P.balV=0}
  if(!hopped)popup(s.n+'!',P.air.length?chain()+' +':'');snd(s.top?1100:900,.12,'square',.04,.5);ev('grind');if(s.top)ev('top');
@@ -849,7 +888,7 @@ function startGrind(s){
 const addMom=v=>{P.mom=Math.min(14,P.mom+v)};
 // the Bark meter: tricks, grinds and treats fill three charges. Q / Bark spends one, R / Zoom spends all three
 function addBark(v){const was=Math.floor(P.bark);P.bark=Math.min(3,P.bark+v);const now=Math.floor(P.bark);if(now<=was)return;snd(700+now*150,.12,'square',.04,1.5);
- if(now===3)popup('Zoomies ready!',coarse?'Tap Zoom':'Press R','',true);else if(!P.barkTold){P.barkTold=1;popup('Bark ready!',coarse?'Tap Bark':'Press Q to clear the way','',true)}}
+ if(now===3)popup('Zoomies ready!',coarse?'Swipe ↓':'Press R','',true);else if(!P.barkTold){P.barkTold=1;popup('Bark ready!',coarse?'Swipe ↓ to clear the way':'Press Q to clear the way','',true)}}
 const BLAST=new Set(['cans','melons','crate','tower','top','cone','bball','pup','door']);
 function barkBlast(){if(state!=='surf'||P.bark<1||secAt(P.z)==='b')return;P.bark-=1;
  let n=0;for(const o of objs)if(!o.dead&&BLAST.has(o.kind)&&o.z<P.z+1&&o.z>P.z-30){knock(o);o.vel.z=-rand(8,16);o.vel.y=rand(8,13);n++}
@@ -860,13 +899,13 @@ function zoomies(){if(state!=='surf'||P.bark<3||P.zoom>0||secAt(P.z)==='b')retur
 function endGrind(vy){P.air.push({n:P.gs.n,pts:Math.round(P.gp)});P.gs=null;P.gcd=.45;launch(vy)}
 function grind(dt,steer){
  const s=P.gs,o=s.obj;
- P.x+=(s.x-P.x)*(1-Math.exp(-dt*20));P.vx=0;P.y=s.y-RIDE;P.gp+=dt*(160+P.S*4)*s.pts;P.gT+=dt;addMom(dt*2.6);addBark(dt*.08);
+ P.x+=(s.x-P.x)*(1-Math.exp(-dt*20));P.vx=0;P.y=s.y-RIDE;P.gp+=dt*(160+P.S*4)*s.pts;P.gT+=dt;addMom(dt*2.6);addBark(dt*.04);
  if((P.trailT-=dt)<=0){P.trailT=.07;snd(rand(150,260),.06,'sawtooth',.025,.7)}
  for(let i=0;i<3;i++)spark();
  if(o&&o.kind==='pipe'){pipeGrind(dt,steer,o,s);return}
  if(o&&o.kind==='belt'&&!o.scanned&&P.z<o.z-o.len/2+1.2){o.scanned=1;const b=200*P.combo;P.score+=b;popup('Beep! Scanned','+'+b);snd(1800,.12,'square',.05,1);snd(2400,.1,'square',.05,1,.12);ev('scan')}
- if(jumpBuf>0){jumpBuf=0;endGrind(s.jump);snd(300,.16,'triangle',.07,2.2);popup(chain())}
- else if(s.side&&steer===-s.side){endGrind(3);P.vx=-s.side*6;popup(chain())}
+ if(jumpBuf>0){jumpBuf=0;endGrind(s.jump);snd(300,.16,'triangle',.07,2.2);popup(chain());pendTrick()}
+ else if(s.side&&steer*s.side<-.5){endGrind(3);P.vx=-s.side*6;popup(chain())}
  else if(!s.on(P.z-1)||(o&&o.kind==='brail'&&P.gT>4)){endGrind(3);popup(chain())}
 }
 /* ---------- basement pipe mini-game: keep your balance, hit the prompt to hop to the next pipe ---------- */
@@ -887,7 +926,7 @@ function pipeGrind(dt,steer,o,s){
   else if(P.qte&&P.qte.ok)pipeHop(o,o.next);
   else pipeFall(P.qte&&P.qte.bad?'Wrong pipe!':'Too slow!')}
 }
-function qteStart(dir){P.qte={dir,ok:false,bad:false};const k=QK[dir];$('qteK').textContent=coarse?k[2]:k[0];$('qteA').textContent=k[1];$('qte').className='';$('qte').hidden=false;snd(1400,.08,'square',.04,1)}
+function qteStart(dir){P.qte={dir,ok:false,bad:false};const k=QK[dir];$('qteK').textContent=coarse?k[1]:k[0];$('qteA').textContent=coarse?'Swipe':k[1];$('qte').className='';$('qte').hidden=false;snd(1400,.08,'square',.04,1)}
 function qteEnd(){P.qte=null;$('qte').hidden=true}
 // returns true if the key press was used by the prompt
 function qteInput(dir){const q=P.qte;if(!q||q.ok||q.bad)return false;
@@ -901,16 +940,49 @@ function pipeHop(o,n){
 // trick keys double as the pipe-switch keys: J/Flip = left, K/Spin = straight, L/Back = right
 const action=k=>{if(!qteInput({flip:'L',spin:'U',back:'R'}[k]))trick(k)};
 function pipeFall(msg){P.air=[];P.gs=null;P.gcd=99;P.hop=null;qteEnd();launch(2);P.vx=(Math.sign(P.bal)||1)*5;popup(msg,'','bad');snd(220,.5,'sawtooth',.06,.4)}
-function trick(k){if(state!=='surf'||P.grounded||P.gs||P.stun>0||P.hop||secAt(P.z)==='b')return;if(!P.trick){P.trick={k,t:0,d:TR[k].d};snd(500,.12,'triangle',.05,1.8)}else if(!P.queue)P.queue=k}
+function trick(k){if(state!=='surf'||P.grounded||P.gs||P.stun>0||P.hop||P.big||P.onKick||secAt(P.z)==='b')return;if(!P.trick){P.trick={k,t:0,d:TR[k].d};snd(500,.12,'triangle',.05,1.8)}else if(!P.queue)P.queue=k}
 function land(){
  P.y=0;P.vy=0;P.grounded=true;P.squash=1;emit(6,1.4);carpet.visible=true;
- let bail=false;if(P.trick){const p=P.trick.t/P.trick.d;if(p>.82)P.air.push(TR[P.trick.k]);else if(p>.15)bail=true;P.trick=null}P.queue=null;
+ // perfect: the last trick finished in the final moment before touchdown (or is just finishing as you land)
+ let bail=false,perfect=false;if(P.trick){const p=P.trick.t/P.trick.d;if(p>.82){P.air.push(TR[P.trick.k]);perfect=true}else if(p>.15)bail=true;P.trick=null}P.queue=null;
+ const lastA=P.air[P.air.length-1];if(!perfect&&lastA&&lastA.tr&&t-P.trickEnd<.12)perfect=true;
  if(bail){P.combo=1;P.stun=.6;P.S*=.6;P.mom*=.5;P.air=[];shake=.35;popup('Bailed!','Finish the trick before you land','bad');snd(150,.3,'sawtooth',.08,.5);return}
- if(P.air.length){const pts=P.air.reduce((s,a)=>s+a.pts,0)*P.air.length*P.combo;P.score+=pts;P.guard+=Math.min(15,pts/150);
-  popup('+'+pts,pick(HYPE)+(P.combo>1?'  ×'+P.combo:''));P.combo=Math.min(9,P.combo+1);
-  [660,880,1320].forEach((f,i)=>snd(f,.09,'square',.045,1,i*.08));addMom(.8*P.air.length);addBark(.2*P.air.length);ev('land')}
+ if(P.air.length){let pts=P.air.reduce((s,a)=>s+a.pts,0)*P.air.length*P.combo;if(perfect){pts=Math.round(pts*1.5);P.boost=Math.max(P.boost,1.3)}P.score+=pts;P.guard+=Math.min(15,pts/150);
+  popup(perfect?'PERFECT! +'+pts:'+'+pts,(perfect?'Speed boost':pick(HYPE))+(P.combo>1?'  ×'+P.combo:''));P.combo=Math.min(9,P.combo+1);
+  const tr=P.air.filter(a=>a.tr);addMom(.4*P.air.length+tr.reduce((s,a)=>s+a.m,0));addBark(.05*P.air.length+tr.reduce((s,a)=>s+a.b,0));
+  if(perfect)[880,1320,1760].forEach((f,i)=>snd(f,.1,'square',.05,1,i*.06));else[660,880,1320].forEach((f,i)=>snd(f,.09,'square',.045,1,i*.08));ev('land')}
  P.air=[];
 }
+
+/* ---------- big air: free rotation on both axes, grabs, land with the board flat ---------- */
+function bigLaunch(){launch(21);P.big={yaw:0,pitch:0,wy:0,wp:0,grabs:[],grab:null};P.trick=P.queue=null;P.pend=null;P.air=[];shake=.35;emit(16,2.2);carpet.visible=false;snd(200,.5,'sawtooth',.07,3);woof();
+ popup('BIG AIR!',coarse?'Drag to flip and spin · swipe to grab':'Arrows flip and spin · J K L Space grab')}
+function bigAir(dt,steer,pin){const b=P.big,k=1-Math.exp(-dt*5);
+ b.wy+=(-steer*8.5-b.wy)*k;b.wp+=(pin*7-b.wp)*k;b.yaw+=b.wy*dt;b.pitch+=b.wp*dt;
+ if(b.grab&&(b.grab.t-=dt)<=0)b.grab=null}
+function bigGrab(d){const b=P.big;if(!b||b.grab)return;b.grab={d,t:.75};b.grabs.push(GRABS[d]);snd(700+'LURD'.indexOf(d)*120,.12,'square',.05,1.4)}
+// live: rotations done so far; final: rounded to the landing
+function bigName(b,fin){const r=fin?Math.round:Math.floor,h=r(Math.abs(b.yaw)/Math.PI)*180,f=r(Math.abs(b.pitch)/TAU+(fin?0:.1));
+ const fl=f?['','','Double ','Triple ','Quad '][Math.min(f,4)]+(b.pitch>0?'backflip':'frontflip'):'',nm=[fl,h?String(h):''].filter(Boolean).join(' '),g=[...new Set(b.grabs)];
+ return(nm?nm[0].toUpperCase()+nm.slice(1):'')+(g.length?(nm?' + ':'')+g.join(' + '):'')}
+function bigLand(){const b=P.big;P.big=null;P.y=0;P.vy=0;P.grounded=true;P.squash=1;emit(10,1.8);carpet.visible=true;
+ const wrap=a=>{a=((a%TAU)+TAU)%TAU;return a>Math.PI?a-TAU:a},pe=Math.abs(wrap(b.pitch)),ye=Math.abs(wrap(b.yaw)),ys=Math.min(ye,Math.PI-ye);
+ if(pe>.7||ys>.7){P.combo=1;P.S*=.5;P.mom=0;shake=.8;popup('Wipeout!','Land with the board flat','bad');snd(110,.45,'sawtooth',.1,.35);return}
+ const f=Math.round(Math.abs(b.pitch)/TAU),h=Math.round(Math.abs(b.yaw)/Math.PI),u=new Set(b.grabs).size,perfect=pe<.25&&ys<.25;
+ const pts=Math.round((800+f*2000+h*900+u*600+b.grabs.length*150)*(perfect?1.5:1))*P.combo;P.score+=pts;
+ popup((perfect?'PERFECT! ':'')+(ye>Math.PI/2?'Switch ':'')+(bigName(b,true)||'Straight air'),'+'+pts.toLocaleString()+(P.combo>1?'  ×'+P.combo:''));
+ P.combo=Math.min(9,P.combo+1+Math.min(2,f));addMom(2+f*1.5+h*.5);addBark(.4+f*.4+h*.2);if(perfect)P.boost=1.6;
+ if(f+h>=3)fanfare();else[660,880,1320].forEach((x,i)=>snd(x,.09,'square',.045,1,i*.08));ev('land')}
+// staff corridor: duck under bars; in the air it slams you down first
+function duck(){if(state!=='surf'||secAt(P.z)!=='s')return;P.duck=.7;if(!P.grounded&&!P.gs)P.vy=Math.min(P.vy,-20);snd(220,.1,'triangle',.05,.6)}
+function pendTrick(){const k=P.pend;P.pend=null;if(k)trick(k)}
+// one swipe direction, whatever is going on: pipe prompt, grab, corridor jump/duck, bark, or jump + trick
+function act(d){
+ if(P.qte){if(d!=='D')qteInput(d);return}
+ if(P.big){bigGrab(d);return}
+ if(secAt(P.z)==='s'){if(d==='U')jumpBuf=.15;else if(d==='D')duck();return}
+ if(d==='D'){P.bark>=3?zoomies():barkBlast();return}
+ if(P.grounded||P.gs||P.onRamp){jumpBuf=.15;P.pend=SW[d]}else trick(SW[d])}
 
 /* ---------- getting hurt ---------- */
 function hurt(msg){if(P.tow)release(false,false);P.mom=0;P.lives--;P.invuln=1.8;P.S*=.45;P.combo=1;P.air=[];P.trick=P.queue=null;P.gs=null;P.guard-=12;shake=.7;
@@ -928,7 +1000,7 @@ function pitFall(){
  if(b){P.x=b.x;P.z=Math.min(P.z-3,b.z+b.len/2-1);startGrind(objSurf(b))}else{P.z=secEdge(P.z,-1)-2;P.x=0;P.y=0;P.vy=0;P.grounded=true}
  popup('Forklift rescue!',P.lives+(P.lives>1?' lives':' life')+' left','bad');
 }
-function collect(o){o.dead=true;o.grp.visible=false;P.treats++;P.streak++;if(P.streak===P.nextCine-10)popup('Treat streak!','10 more without a hit','',true);if(P.streak===P.nextCine){P.offerWait=1.6;popup('Special ready!','Watch for the manager');snd(523,.12,'square',.05,1);snd(659,.12,'square',.05,1,.1);snd(784,.12,'square',.05,1,.2);snd(1047,.3,'square',.05,1,.3)}P.score+=50;P.guard+=.4;addBark(.03);snd(1200,.07,'square',.04,1.6);ev('treat');
+function collect(o){o.dead=true;o.grp.visible=false;P.treats++;P.streak++;if(P.streak===P.nextCine-10)popup('Treat streak!','10 more without a hit','',true);if(P.streak===P.nextCine){P.offerWait=1.6;popup('Special ready!','Watch for the manager');snd(523,.12,'square',.05,1);snd(659,.12,'square',.05,1,.1);snd(784,.12,'square',.05,1,.2);snd(1047,.3,'square',.05,1,.3)}P.score+=50;P.guard+=.4;addBark(.015);snd(1200,.07,'square',.04,1.6);ev('treat');
  if(P.treats%25===0&&P.lives<3){P.lives++;hud();popup('Extra life!','25 treats. Good boy.')}}
 
 /* ---------- aisle extras ---------- */
@@ -937,7 +1009,7 @@ function spill(o,dt){const ty=o.type,first=!o.hit;o.hit=1;
  else if(ty==='marbles'){P.vx+=rand(-1,1)*70*dt;P.wob=.6;if(first){popup('Marbles!','','bad',true);snd(900,.3,'square',.03,.5)}}
  else{P.S*=Math.exp(-dt*(ty==='honey'?2.4:1.4));if(first)popup(ty==='honey'?'Sticky honey!':'Soap suds!','','bad',true)}}
 function jetHit(){if(P.gs)endGrind(7);else launch(7);const s=Math.random()<.5?-1:1;P.x+=s*1.2;P.vx=s*11;popup('Water jet!','','bad');snd(300,.4,'sawtooth',.05,.3)}
-function grab(o){P.tow=o;o.spd=0;P.towT=3.5;popup('Cart tow!',coarse?'Tap Jump to launch':'Space to launch');snd(400,.2,'square',.05,1.5);ev('tow')}
+function grab(o){P.tow=o;o.spd=0;P.towT=3.5;popup('Cart tow!',coarse?'Tap to launch':'Space to launch');snd(400,.2,'square',.05,1.5);ev('tow')}
 function release(big,doLaunch=true){const o=P.tow;if(!o)return;P.tow=null;o.dead=true;o.spd=P.S+5;
  if(doLaunch)launch(big?14:6);if(big){P.air.push({n:'Cart launch',pts:300});addMom(2);popup('Cart launch!');snd(200,.3,'sawtooth',.06,3)}}
 function smash(o,lbl='Cart smash!'){knock(o);P.score+=100;popup(lbl,'+100','',true);snd(160,.2,'square',.06,.6);if(P.tow)ev('smash')}
@@ -966,7 +1038,7 @@ function bossStart(){const b=boss.b=BOSSES[bossN++%BOSSES.length];
  $('bossName').textContent=b.short+' '+bossN+'/3';$('bossTag').hidden=false;bossHud();popup(b.name,b.tip);snd(70,1,'sawtooth',.12,.5)}
 function bossOff(msg){boss.on=false;for(const b of BOSSES)b.m.g.visible=false;for(const r of boss.rails){r.dead=true;r.grp.position.z=1e9}boss.rails=[];
  if(P.gs&&P.gs.obj&&P.gs.obj.kind==='brail')endGrind(3);$('bossTag').hidden=true;if(msg)popup(msg)}
-function bossHit(name,bounce=true){boss.hp--;bossHud();if(bounce){P.vy=12;P.grounded=false;P.onRamp=null;P.air.push({n:name,pts:600})}else P.score+=600*P.combo;
+function bossHit(name,bounce=true,pts=600){boss.hp--;bossHud();if(bounce){P.vy=12;P.grounded=false;P.onRamp=null;P.air.push({n:name,pts})}else P.score+=pts*P.combo;
  popup(name,boss.hp?boss.hp+' to go':'');shake=.6;addBark(.4);
  snd(160,.3,'square',.1,.5);snd(90,.4,'sawtooth',.08,.5,.05);boss.ph='charge';boss.pt=rand(2,3);boss.gap=Math.max(boss.gap,5.5);
  if(!boss.hp)cineStart('fin')} // the last hit always gets a finisher
@@ -990,15 +1062,16 @@ function bossUpdate(dt){
  for(const s of m.spin)s.rotation.x+=dt*14;
  const fl=(t*6|0)%2;if(m.beacon)m.beacon.material.emissive.setHex(fl?0xff5500:0);if(m.bumper)m.bumper.material.emissive.setHex(boss.ph==='brake'&&fl?0xaa0000:0);
  if(!riding&&cx&&boss.gap<4.4&&boss.gap>-3.6&&fb<top+.4&&fb+1.8>by){
-  if(fb>top-.5&&P.vy<0)bossHit('Stomp!');
-  else if(!P.grounded){if(b.bounce){P.vy=9;popup('Boing!','Hit the head, not the belly','',true);snd(300,.2,'sine',.06,2)}else bossHit('Bumper bash!')}
+  const tricky=!!(P.trick||P.air.some(a=>a.tr)); // tricks hit harder
+  if(fb>top-.5&&P.vy<0)bossHit(tricky?'Trick slam!':'Stomp!',true,tricky?1500:600);
+  else if(!P.grounded){if(b.bounce){P.vy=9;popup('Boing!','Hit the head, not the belly','',true);snd(300,.2,'sine',.06,2)}else bossHit(tricky?'Trick bash!':'Bumper bash!',true,tricky?1500:600)}
   else if(P.zoom>0)bossHit('Zoom bash!');
   else if(P.invuln<=0){hurt(b.hurt);boss.gap=14;boss.ph='charge';boss.pt=4}}
 }
 
 /* ---------- cutscenes: slow-motion button prompts and camera cuts (manager, security guard, boss finisher) ---------- */
 let cine=null;
-const CKEYS=[['KeyJ','J','Flip'],['KeyK','K','Spin'],['KeyL','L','Back'],['Space','Space','Jump']];
+const CKEYS=[['L','←','◀'],['U','↑','▲'],['R','→','▶'],['D','↓','▼']];
 const MZ=24,RZ=14; // manager and ramp distance ahead of where the cutscene starts
 // the guard prank's puddle is only ever shown as a pixelated CENSORED blob
 const puddleTex=tex(128,128,(g,w)=>{for(let y=0;y<w;y+=16)for(let x=0;x<w;x+=16){if((x+8-64)**2+(y+8-64)**2>3400)continue;g.fillStyle=pick(['#e8d23a','#f4e45c','#d8c020','#fff27a']);g.fillRect(x,y,16,16)}
@@ -1168,7 +1241,12 @@ function showOver(){overShown=true;const won=state==='win';
 
 /* ---------- update ---------- */
 function surf(dt){
- const L=keys.ArrowLeft||keys.KeyA||keys.TL,Rt=keys.ArrowRight||keys.KeyD||keys.TR,steer=(Rt?1:0)-(L?1:0),sec=secAt(P.z),ice=sec==='f';
+ const L=keys.ArrowLeft||keys.KeyA,Rt=keys.ArrowRight||keys.KeyD,steer=clamp((Rt?1:0)-(L?1:0)+stickX,-1,1),sec=secAt(P.z),ice=sec==='f',side=sec==='s';
+ const pin=clamp((keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0)+stickY,-1,1); // big air pitch: pull back for a backflip
+ // the corridor camera swings side-on once you are 16 in, and back 16 before the end; big air pulls the camera out
+ P.sideW+=((side&&secAt(P.z+16)==='s'&&secAt(P.z-16)==='s'?1:0)-P.sideW)*(1-Math.exp(-dt*3));
+ P.bigW+=((P.big?1:0)-P.bigW)*(1-Math.exp(-dt*(P.big?4:2)));P.duck=Math.max(0,P.duck-dt);
+ if(ann&&(side||sec==='g')){ann=null;$('ann').hidden=true;P.annT=10} // these sections have their own thing going on
  P.boost-=dt;P.wob=Math.max(0,P.wob-dt*1.5);
  const fast=P.boost>0||P.tow||P.zoom>0||sec==='b';
  // speed eases in: about 20 after 1000 m, 26 after 3000, never above 30
@@ -1176,11 +1254,13 @@ function surf(dt){
  if(P.grounded&&!P.onRamp&&!P.gs&&!P.tow&&sec!=='b')P.mom=Math.max(0,P.mom-dt*.35);
  let tgt=Math.min(46,Math.min(42,17+15*(1-Math.exp(-P.dist/2200))+P.mom)+(P.boost>0?10:0)+(P.tow?12:0)+(P.zoom>0?12:0)+(ice?3:0));
  if(sec==='b')tgt=Math.min(tgt,18+Math.min(4,P.dist/1500)); // basement runs slower so the prompts stay readable
+ if(side)tgt=Math.min(tgt,22);if(sec==='g')tgt=24;            // the kicker needs a known speed for the landing pad
  P.S+=(tgt-P.S)*(1-Math.exp(-dt*(fast?2.5:1.4)));
- P.stun-=dt;P.invuln-=dt;jumpBuf-=dt;P.gcd-=dt;
+ P.stun-=dt;P.invuln-=dt;jumpBuf-=dt;P.gcd-=dt;if(jumpBuf<=0)P.pend=null;
  if(P.zoom>0){P.zoom-=dt;P.score+=dt*60;if(P.zoom<=0)popup('Zoomies over','','',true)}
  if(P.hop){const h=P.hop;h.t+=dt;P.x=h.x0+(h.x1-h.x0)*ease(Math.min(1,h.t/h.T));P.vx=0}
- else if(!P.gs){P.vx+=(steer*(8+P.S*.22)*(ice?1.25:1)-P.vx)*(1-Math.exp(-dt*(ice&&P.grounded?1.6:7)));P.x+=P.vx*dt;
+ else if(!P.gs){const lat=side||P.big||P.onKick?0:steer;if(side)P.x*=Math.exp(-dt*6);if(P.onKick)P.x*=Math.exp(-dt*3);
+  P.vx+=(lat*(8+P.S*.22)*(ice?1.25:1)-P.vx)*(1-Math.exp(-dt*(ice&&P.grounded?1.6:7)));P.x+=P.vx*dt;
   const lim=HALF-1,s=Math.sign(P.x);if(Math.abs(P.x)>lim){P.x=s*Math.max(lim,Math.abs(P.x)-dt*8);if(P.vx*s>0)P.vx*=-.3}}
  P.z-=P.S*dt;P.dist+=P.S*dt;P.score+=P.S*dt*.4;
  if(P.z<EXIT_Z-10){win();return}
@@ -1188,17 +1268,18 @@ function surf(dt){
  const ck=Math.round(-P.z/CH);if(ck!==P.ck){P.ck=ck;const th=ck>=3&&secOf(ck)==='n'?themeOf(ck):null;if(th&&th!=='classic'&&!seenTheme.has(th)){seenTheme.add(th);popup(THEMES[th].n,THEMES[th].tip)}}
  const ah=secAt(P.z-30);if(ah!==P.secA){P.secA=ah;const m=SECMSG[ah];if(m){popup(m[0],m[1]);if(ah==='b'){shake=.6;snd(55,1.2,'sawtooth',.12,.5)}}}
  if(P.tow){P.towT-=dt;P.score+=dt*80;P.guard+=dt*3;if(P.towT<=0)release(false)}
- if(P.gs)grind(dt,steer);
- else if(jumpBuf>0&&P.grounded&&P.stun<=0){jumpBuf=0;if(P.tow)release(true);else{launch(P.onRamp?13+P.S*.12:10.5);emit(4);snd(300,.16,'triangle',.07,2.2)}}
+ if(P.onKick){const o=P.onKick,p=(o.z+o.hd-P.z)/(2*o.hd);P.grounded=true;P.vy=0;if(p>=1){P.onKick=null;bigLaunch()}else P.y=o.H*Math.max(0,p)**2}
+ else if(P.gs)grind(dt,steer);
+ else if(jumpBuf>0&&P.grounded&&P.stun<=0){jumpBuf=0;if(P.tow)release(true);else{launch(P.onRamp?13+P.S*.12:10.5);emit(4);snd(300,.16,'triangle',.07,2.2);pendTrick()}}
  else if(P.onRamp){const r=P.onRamp,p=(r.z+r.hd-P.z)/(2*r.hd);if(p>=1||Math.abs(P.x-r.x)>r.hw+.4)launch(p>=1?11+P.S*.12:0);else P.y=RH*Math.max(0,p)}
  else if(P.grounded&&!floorAt(P.z)){const s=grindCatch();if(s)startGrind(s);else{P.grounded=false;P.vy=0}}
- else if(!P.grounded){P.vy-=G*dt;P.y+=P.vy*dt;
-  const s=grindCatch();
+ else if(!P.grounded){P.vy-=G*dt*(P.big?.5:1);P.y+=P.vy*dt;if(P.big)bigAir(dt,steer,pin);
+  const s=P.big?null:grindCatch();
   if(s)startGrind(s);
-  else if(P.y<=0&&P.y>-1&&P.vy<0&&floorAt(P.z))land();
+  else if(P.y<=0&&P.y>-1&&P.vy<0&&floorAt(P.z))P.big?bigLand():land();
   else if(P.y<-6){pitFall();if(state!=='surf')return}}
  if(P.tow&&!P.grounded)release(false,false);
- if(P.trick&&(P.trick.t+=dt)>=P.trick.d){const k=P.trick.k;P.air.push(TR[k]);popup(chain(),'','',true);P.trick=null;if(k==='back')ev('back');const q=P.queue;P.queue=null;if(q)trick(q)}
+ if(P.trick&&(P.trick.t+=dt)>=P.trick.d){const k=P.trick.k;P.air.push(TR[k]);popup(chain(),'','',true);P.trick=null;P.trickEnd=t;if(k==='back')ev('back');const q=P.queue;P.queue=null;if(q)trick(q)}
  if(P.grounded&&!P.onRamp&&(P.trailT-=dt)<=0){emit(1);P.trailT=.06}
  const cy=P.y+RIDE+.8,fb=P.y+RIDE,flat=P.grounded&&!P.onRamp&&!P.gs;
  for(const o of objs){if(o.dead)continue;const dz=Math.abs(o.z-P.z),dx=Math.abs(o.x-P.x);
@@ -1211,6 +1292,9 @@ function surf(dt){
     if(P.gs&&P.gs.obj&&P.gs.obj.kind==='pipe'){P.balV+=(Math.random()<.5?-1:1)*BAL.jet;popup('Water jet!','Hold your balance','bad');snd(300,.4,'sawtooth',.05,.3)}else if(!P.hop)jetHit()}continue;
    case 'tow':if(!P.tow&&!P.gs&&P.y<1.2&&dx<1.1&&dz<1.7)grab(o);continue;
    case 'pup':if(dx<1.1&&dz<1.4)pupHit(o,fb);continue;
+   case 'deco':continue;
+   case 'bar':if(dz<o.hd+.6){if(P.zoom>0){smash(o,'Zoom smash!');continue}const top=fb+(P.duck>0?.85:1.8);if(top>o.y0&&fb<o.y0+.9){crash(o);if(state!=='surf')return}}continue;
+   case 'kicker':if(!P.onKick&&!P.big&&P.z<o.z+o.hd&&P.z>o.z-o.hd+1){const q=(o.z+o.hd-P.z)/(2*o.hd);if(P.y<o.H*q*q+1.5){P.onKick=o;P.onRamp=null;P.trick=P.queue=null;P.air=[]}}continue;
   }
   if(P.tow&&o.kind!=='ramp'&&o.kind!=='belt'&&Math.abs(o.x-P.tow.x)<o.hw+.7&&Math.abs(o.z-P.tow.z)<o.hd+1.1){smash(o);continue}
   if(P.zoom>0&&BLAST.has(o.kind)&&dx<o.hw+.9&&dz<o.hd+1.3){smash(o,'Zoom smash!');continue}
@@ -1224,7 +1308,7 @@ function surf(dt){
   if(P.y<o.h-.15){crash(o);if(state!=='surf')return}
  }
  bossUpdate(dt);if(state!=='surf')return;
- const gz=!'bxe'.includes(sec);
+ const gz=!'bxesg'.includes(sec);
  if(gz){P.guard=Math.min(60,P.guard-dt*(.85+Math.min(P.dist/3500,.8))+(P.gs?dt*1.5:0)+(P.zoom>0?dt*4:0));
   if(P.guard<=0){busted();if(state!=='surf')return}
   else if(P.guard<10&&(P.whT-=dt)<=0){P.whT=1.1;snd(2600,.18,'sine',.04,1.15)}}
@@ -1232,7 +1316,7 @@ function surf(dt){
  if(ann){ann.T-=dt;$('annFill').style.width=Math.max(0,ann.T/ann.T0*100)+'%';if(ann.T<=0)annDone(!!ann.avoid)}
  // one thing at a time: no announcement while the manager offer is up, security is close or the boss is out
  else if((P.annT-=dt)<=0&&'nfc'.includes(secAt(P.z-60))&&!P.offer&&!boss.on)startAnn();
- while(nextZ>P.z-130){const s=secAt(nextZ);row(nextZ);nextZ-=s==='b'?30:s==='c'?22:rand(15,21)}
+ while(nextZ>P.z-130){const s=secAt(nextZ);row(nextZ);nextZ-=s==='b'?30:s==='c'?22:s==='s'?14:rand(15,21)}
  // specials: the manager after a treat streak, a prank when security is right behind you
  P.offerWait=Math.max(0,P.offerWait-dt);P.guardCD-=dt;
  if(!P.offer&&!P.offerWait&&P.streak>=P.nextCine&&sec==='n'&&secAt(P.z-MZ-20)==='n'&&!P.tow&&!boss.on&&!P.hop)offerUp('manager');
@@ -1245,6 +1329,7 @@ function pose(dt){
  if(state==='surf'&&P.trick){const p=ease(P.trick.t/P.trick.d),k=P.trick.k;if(k==='flip'){board.rotation.z=p*TAU;hop=Math.sin(p*Math.PI)*.75}else if(k==='spin')pivot.rotation.y=p*TAU;else pivot.rotation.x=p*TAU}
  if(P.gs){pivot.rotation.y=-(P.gs.side||1)*.6;rig.rotation.z=(P.gs.side||0)*.12;if(P.gs.obj&&P.gs.obj.kind==='pipe')rig.rotation.z=-P.bal*.5}
  if(P.tow)pivot.rotation.x=-.2;
+ if(P.big)pivot.rotation.set(P.big.pitch,P.big.yaw,0);
  if(state==='cine'&&cine.aim&&!P.grounded)pivot.rotation.x=-.75; // nose up, tail down over the manager
  if(state==='cine'&&cine.kind==='guard')pivot.rotation.y=Math.PI*ease(cine.turn);
  if(state==='cine'&&cine.kind==='fin'&&cine.st==='rise'){if(cine.spin)pivot.rotation.y=(t*15)%TAU;if(cine.slam)pivot.rotation.x=.8}
@@ -1256,6 +1341,13 @@ function pose(dt){
  dog.d.scale.y=1-P.squash*.15;dog.d.rotation.y=state==='title'?-2.3:P.tow?0:onB?.35:0;dog.head.rotation.y=onB&&!P.tow?-.3:Math.sin(t*1.3)*.3*(state==='title');
  dog.legs.forEach((l,i)=>{const front=i<2;l.rotation.x=run?Math.sin(t*16+(front?0:Math.PI)+(i%2)*.6)*.9:P.tow&&front?-1.2:onB&&airy?(front?-.9:.9):onB?(front?-.25:.3):0});
  dog.legs[3].rotation.z=state==='cine'&&cine.lift>0?1.2:0; // the hind leg goes up for the prank
+ dog.head.rotation.x=0;
+ if(state==='surf'&&P.big&&P.big.grab){const d=P.big.grab.d,Lg=dog.legs;
+  if(d==='L'){Lg[0].rotation.x=Lg[1].rotation.x=-1.6;dog.head.rotation.x=.35}
+  else if(d==='U'){Lg[1].rotation.x=-2.2;Lg[0].rotation.x=-.4;Lg[2].rotation.x=Lg[3].rotation.x=1.2}
+  else if(d==='R'){Lg[2].rotation.x=Lg[3].rotation.x=1.9;Lg[0].rotation.x=Lg[1].rotation.x=-1}
+  else{dog.d.position.y+=.75;Lg[0].rotation.x=Lg[1].rotation.x=-1.5;Lg[2].rotation.x=Lg[3].rotation.x=1.5}}
+ if(state==='surf'&&P.duck>0){dog.d.scale.y*=.55;dog.d.position.y-=.32;dog.legs.forEach((l,i)=>l.rotation.x=i<2?-1.3:1.3)}
  const wag=t*(run?18:12);dog.tail.rotation.z=Math.sin(wag)*.6;dog.tail2.rotation.z=Math.sin(wag-1)*.7;
  dog.jaw.rotation.x=-((airy||P.gs?.45:.2)+Math.abs(Math.sin(t*9))*.08);
  dog.ears.forEach((e,i)=>e.rotation.x=Math.min(.8,P.S/30)+Math.sin(t*24+i)*.15*Math.min(1,P.S/10));
@@ -1264,13 +1356,17 @@ function pose(dt){
 const look=new T.Vector3();
 function cam(dt){
  if(state==='cine')return cineCam();
- const ry=Math.max(0,P.y),title=state==='title';
- const w=state==='win'?Math.min(P.timer,3):0,tx=title?2.6:P.x*.55+w*2.2,ty=title?2:3.8+ry*.45+w*1.3,tz=title?P.z+4.6:P.z+7.6+Math.max(0,P.S-16)*.08+w*1.5;
- const a=1-Math.exp(-dt*5),c=camera.position;
+ const ry=Math.max(0,P.y),title=state==='title',mix=(a,b,k)=>a+(b-a)*k,sw=title?0:P.sideW,bw=title?0:P.bigW;
+ const w=state==='win'?Math.min(P.timer,3):0;let tx=title?2.6:P.x*.55+w*2.2,ty=title?2:3.8+ry*.45+w*1.3,tz=title?P.z+4.6:P.z+7.6+Math.max(0,P.S-16)*.08+w*1.5;
+ let lx=title?(innerWidth>=900||innerWidth>innerHeight*1.25?-3:0):P.x*.7,ly=title?1.1:1.2+ry*.5,lz=title?P.z-1:P.z-7;
+ // staff corridor: side-on, the dog on the left third running right; big air: pulled back and following the dog up
+ if(sw>.001){tx=mix(tx,11,sw);ty=mix(ty,2.4+ry*.55,sw);tz=mix(tz,P.z-3.5,sw);lx=mix(lx,0,sw);ly=mix(ly,1.4+ry*.55,sw);lz=mix(lz,P.z-3.5,sw)}
+ if(bw>.001){tx=mix(tx,clamp(P.x+3,-4,4),bw);ty=mix(ty,P.y+2.4,bw);tz=mix(tz,P.z+10,bw);lx=mix(lx,P.x,bw);ly=mix(ly,P.y+.9,bw);lz=mix(lz,P.z-3,bw)}
+ const a=1-Math.exp(-dt*(5+bw*5)),c=camera.position;
  c.x+=(tx-c.x)*a;c.y+=(ty-c.y)*a;c.z+=(tz-c.z)*(1-Math.exp(-dt*(title?2:12)));
- title?look.set(innerWidth>=900||innerWidth>innerHeight*1.25?-3:0,1.1,P.z-1):look.set(P.x*.7,1.2+ry*.5,P.z-7);camera.lookAt(look);
+ look.set(lx,ly,lz);camera.lookAt(look);
  if(shake>0){camera.rotation.z+=rand(-1,1)*shake*.06;camera.position.y+=rand(-1,1)*shake*.15;shake-=dt*1.6}
- camera.fov=(camera.aspect<.8?80:62)+Math.max(0,P.S-16)*.45;camera.updateProjectionMatrix();
+ camera.fov=mix((camera.aspect<.8?80:62)+Math.max(0,P.S-16)*.45,48,sw)+bw*6;camera.updateProjectionMatrix();
 }
 function update(dt){
  t+=dt;
@@ -1306,12 +1402,13 @@ function update(dt){
  const gg=guard.g.position;if(!(state==='cine'&&cine.kind==='guard')){gg.x+=(P.x*.8-gg.x)*(1-Math.exp(-dt*3));gg.z=P.z+P.guard*.55+1}guard.bea.material.emissive.setHex((t*5|0)%2?0xff8800:0);
  const onPipe=state==='surf'&&P.gs&&P.gs.obj&&P.gs.obj.kind==='pipe';$('bal').hidden=!onPipe;
  if(onPipe){$('balN').style.left=(50+clamp(P.bal,-1,1)*50)+'%';$('bal').classList.toggle('steady',Math.abs(P.bal)<.25)}
- $('guardTag').hidden=state!=='surf'||'bxe'.includes(secAt(P.z));setT('guard',Math.max(0,Math.ceil(P.guard))+'m');$('guardTag').classList.toggle('near',P.guard<10);
+ $('guardTag').hidden=state!=='surf'||'bxesg'.includes(secAt(P.z));setT('guard',Math.max(0,Math.ceil(P.guard))+'m');$('guardTag').classList.toggle('near',P.guard<10);
  for(const c of chunks)if(c.g.position.z-CH/2>P.z+12)placeChunk(c,c.k+NCH);
  sun.position.set(P.x+4,12,P.z+3);sun.target.position.set(P.x,0,P.z-2);
  skyCol.setHex(SKY[state==='surf'||state==='cine'?secAt(P.z-25):'n']);bgCol.lerp(skyCol,1-Math.exp(-dt*1.5));scene.fog.color.copy(bgCol);
  pose(dt);cam(dt);musicMix();
- setT('score',Math.floor(P.score).toLocaleString());setT('treats',String(P.treats));setT('aisle',secAt(P.z)==='e'?'Exit':'Aisle '+aisleNo());setT('combo','×'+P.combo);$('comboTag').hidden=P.combo<2;
+ setT('score',Math.floor(P.score).toLocaleString());setT('treats',String(P.treats));setT('aisle',{e:'Exit',s:'Staff only',g:'Garden'}[secAt(P.z)]||'Aisle '+aisleNo());setT('airT',state==='surf'&&P.big?bigName(P.big,false):'');
+ $('thint').hidden=!(coarse&&state==='surf'&&P.dist<110&&(SAVE.runs|0)<=3);setT('combo','×'+P.combo);$('comboTag').hidden=P.combo<2;
  // powers: zoom ring, shockwave, bark pips; the exit doors slide open as you get close
  zoomRing.visible=state==='surf'&&P.zoom>0;if(zoomRing.visible){zoomRing.rotation.y+=dt*9;const k=1+.15*Math.sin(t*30);zoomRing.scale.set(k,1,k)}
  if(waveT>0){waveT-=dt;const p=1-waveT/.5;wave.position.set(P.x,.3,P.z-2-p*8);wave.scale.setScalar(1+p*12);wave.material.opacity=1-p;wave.visible=waveT>0}
@@ -1351,33 +1448,41 @@ function render(){
  renderer.autoClear=false;renderer.render(edgeScene,edgeCam);renderer.autoClear=true;
 }
 function frame(now){requestAnimationFrame(frame);const raw=(now-(last||now))/1000;let dt=Math.min(.05,raw);last=now;
- if(raw<.25&&pr>1){fAcc+=raw;if(++fN>=120){if(fAcc/fN>1/45){pr=Math.max(1,pr-.25);renderer.setPixelRatio(pr);resize()}fAcc=fN=0}}if(coarse&&innerHeight>innerWidth&&state!=='title'){render();return}if(state==='knock')dt*=.45;if(state==='cine')dt*=cine.ts;update(dt);render()}
+ if(raw<.25&&pr>1){fAcc+=raw;if(++fN>=120){if(fAcc/fN>1/45){pr=Math.max(1,pr-.25);renderer.setPixelRatio(pr);resize()}fAcc=fN=0}}if(coarse&&innerHeight>innerWidth&&state!=='title'){render();return}if(state==='knock')dt*=.45;if(state==='cine')dt*=cine.ts;if(state==='surf'&&P.big&&Math.abs(P.vy)<5)dt*=.65;update(dt);render()}
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
  const v=renderer.getDrawingBufferSize(new T.Vector2()),lw=Math.max(1,renderer.getPixelRatio()*(coarse?.6:1.1));nTarget.setSize(v.x,v.y);inkMat.uniforms.px.value.set(lw/v.x,lw/v.y)}
 addEventListener('resize',resize);resize();
 
 /* ---------- input ---------- */
+const KDIR={ArrowLeft:'L',KeyA:'L',KeyJ:'L',ArrowUp:'U',KeyW:'U',KeyK:'U',Space:'U',ArrowRight:'R',KeyD:'R',KeyL:'R',ArrowDown:'D',KeyS:'D'};
 addEventListener('keydown',e=>{
  const c=e.code;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(c))e.preventDefault();
  if(e.repeat)return;keys[c]=true;
- if(state==='cine'){if(cine.q)cineAnswer(c);return}
+ if(state==='cine'){if(cine.q&&KDIR[c])cineAnswer(KDIR[c]);return}
+ if(P.big&&state==='surf'){const g={KeyJ:'L',KeyK:'U',KeyL:'R',Space:'D'}[c];if(g){bigGrab(g);return}}
  if(c==='KeyE'&&P.offer>0){takeOffer();return}
  if(c==='Escape'&&state==='title'){showMenu();return}
  if((c==='Enter'||c==='Space')&&((state==='title'&&!$('title').hidden&&!$('go').disabled)||((state==='over'||state==='win')&&overShown))){e.preventDefault();start();return}
  if(c==='Space'||c==='ArrowUp'||c==='KeyW')jumpBuf=.15;
+ if(c==='ArrowDown'||c==='KeyS')duck();
  if(c==='KeyJ')action('flip');if(c==='KeyK')action('spin');if(c==='KeyL')action('back');
  if(c==='KeyQ')barkBlast();if(c==='KeyR')zoomies();
  if(c==='KeyM')muted=!muted;
 });
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-for(const b of document.querySelectorAll('[data-k]')){const k=b.dataset.k;
- b.addEventListener('pointerdown',e=>{e.preventDefault();
-  if(state==='cine'){const m={flip:'KeyJ',spin:'KeyK',back:'KeyL',jump:'Space'}[k];if(m&&cine.q)cineAnswer(m);return}
-  if(k==='L'||k==='R')keys['T'+k]=true;else if(k==='jump')jumpBuf=.15;else if(k==='bark')barkBlast();else if(k==='zoom')zoomies();else action(k)});
- for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{keys['T'+k]=false});
- b.addEventListener('contextmenu',e=>e.preventDefault());
-}
+/* phones: the left 45% is a floating stick (steer, balance, big-air rotation); the right side: tap = jump, swipe = act(direction) */
+let stickX=0,stickY=0;const tp={};
+const playing=()=>state==='surf'||state==='cine'||state==='intro'||state==='knock';
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!playing()||e.target.closest('button,.card'))return;
+ const L=e.clientX<innerWidth*.45;tp[e.pointerId]={L,x0:e.clientX,y0:e.clientY,t0:performance.now(),done:false};
+ if(L){const st=$('stick');st.style.left=e.clientX+'px';st.style.top=e.clientY+'px';st.firstChild.style.transform='';st.hidden=false}});
+addEventListener('pointermove',e=>{const p=tp[e.pointerId];if(!p)return;const dx=e.clientX-p.x0,dy=e.clientY-p.y0;
+ if(p.L){const dz=v=>Math.sign(v)*clamp((Math.abs(v)-6)/38,0,1),m=Math.hypot(dx,dy),k=m>44?44/m:1;stickX=dz(dx);stickY=dz(dy);$('stick').firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}
+ else if(!p.done&&Math.hypot(dx,dy)>26){p.done=true;const d=Math.abs(dx)>Math.abs(dy)?(dx<0?'L':'R'):(dy<0?'U':'D');if(state==='cine'){if(cine.q)cineAnswer(d)}else if(state==='surf')act(d)}});
+function touchEnd(e){const p=tp[e.pointerId];if(!p)return;delete tp[e.pointerId];
+ if(p.L){stickX=stickY=0;$('stick').hidden=true}else if(!p.done&&performance.now()-p.t0<400&&state==='surf')jumpBuf=.15}
+addEventListener('pointerup',touchEnd);addEventListener('pointercancel',touchEnd);
 $('go').onclick=start;$('again').onclick=start;$('offer').onclick=takeOffer;
 /* ---------- phones: no pinch zoom, fullscreen ---------- */
 for(const ev of['gesturestart','gesturechange','dblclick'])document.addEventListener(ev,e=>e.preventDefault());
