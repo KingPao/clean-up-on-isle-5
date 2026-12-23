@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#ffd21f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
 <title>Clean-up on Aisle 5</title>
-<meta name="claude:search" content="A playable 3D arcade game where a dog knocks over a pile of tennis balls in a supermarket and surfs down the aisles on a yellow wet-floor sign riding the rolling balls. Cel-shaded with thick ink outlines. Steer, grind shelf rails, pipes and checkout belts, land kickflips, spins and backflips, collect dog treats, outrun a security guard and beat three rotating bosses: a floor scrubber, a forklift and an inflatable bear. A three-lap run that ends at the store exit, with a treat shop for coats, gear and boards, Bark Blast and Zoomies powers and quick-time cutscene specials. Plays on desktop and on phones held sideways. Built with Three.js.">
+<meta name="claude:search" content="A playable 3D arcade game where a dog knocks over a pile of tennis balls in a supermarket and surfs the store on a yellow wet-floor sign riding the rolling balls. Cel-shaded with thick ink outlines. Steer, grind shelf rails, pipes and checkout belts, land kickflips, spins and backflips, collect dog treats and beat five bosses: a shelf-top drone, a floor scrubber, a forklift, an inflatable bear and finally the store manager in three phases, the last one in a supermarket mecha suit. Swipe controls on phones held sideways, a treat shop, a side-on corridor, a no-floor shelf section and a big air ramp. Built with Three.js.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -22,9 +22,7 @@ canvas{display:block;position:fixed;inset:0;touch-action:none}
 .tag span{display:block;font:28px/1.1 'Luckiest Guy',Impact,sans-serif;padding:5px 10px 1px}
 #comboTag b{background:var(--k)}#comboTag span{color:var(--r)}
 #guardTag b{background:#22306b}#guardTag.near span{color:var(--r)}#bossTag b{background:#6a2bd1}#bossTag span{color:#6a2bd1;letter-spacing:.05em}
-#readyTag b{background:var(--r)}#readyTag{background:var(--y);animation:rdy .45s ease-in-out infinite alternate}
 @keyframes rdy{to{transform:scale(1.08) rotate(-2deg);box-shadow:0 0 18px 4px #ffd21f}}
-@media (prefers-reduced-motion:reduce){#readyTag{animation:none}}
 #ann{position:fixed;top:88px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:var(--w);border:3px solid var(--k);border-radius:10px;overflow:hidden;box-shadow:4px 4px 0 rgba(0,0,0,.25);text-align:center;pointer-events:none}
 #ann b{display:block;background:var(--y);font-size:13px;padding:2px 10px;border-bottom:3px solid var(--k)}
 #ann span{display:block;font:20px/1.2 'Luckiest Guy',Impact,sans-serif;padding:7px 10px 3px}
@@ -135,11 +133,6 @@ button.alt{background:var(--w);color:var(--k)}
 .checks span{background:var(--w);border:2px solid var(--k);border-radius:20px;padding:2px 10px}
 .checks .no{opacity:.5;text-decoration:line-through}
 .bank{font-weight:900;margin:-6px 0 14px}
-/* bark meter: three pips that fill up */
-#barkTag span{display:flex;gap:5px;padding:7px 10px 6px}
-#barkTag i{display:block;width:20px;height:20px;border:3px solid var(--k);border-radius:50%;background:linear-gradient(to top,var(--y) var(--f,0%),#e6e1d6 0)}
-#barkTag i.full{background:var(--y);box-shadow:0 0 8px 2px #ffd21f}
-#barkTag.zoom{animation:rdy .45s ease-in-out infinite alternate}#barkTag.zoom i{background:#ff2e88}
 /* phones: play sideways */
 #rot{display:none;position:fixed;inset:0;z-index:20;place-items:center;background:var(--y);text-align:center;padding:24px}
 #rot svg{width:90px;height:90px;animation:tilt 1.2s ease-in-out infinite alternate}
@@ -151,7 +144,6 @@ body.menu #hud{visibility:hidden}body:not(.play) #stick,body:not(.play) #thint{d
 @media (max-height:520px){
  #hud{inset:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) auto max(10px,env(safe-area-inset-left));gap:6px}
  .tag{min-width:54px;box-shadow:3px 3px 0 rgba(0,0,0,.25)}.tag b{font-size:11px;padding:1px 8px}.tag span{font-size:20px;padding:3px 8px 0}
- #barkTag span{padding:4px 8px 5px}#barkTag i{width:15px;height:15px}
  #lives svg{width:30px;height:18px}#aisle{font-size:15px;margin-top:4px}
  #pop{top:58px;font-size:28px;-webkit-text-stroke:1.5px var(--k);text-shadow:3px 3px 0 var(--k)}#sub{top:90px;font-size:15px;-webkit-text-stroke:1px var(--k);text-shadow:2px 2px 0 var(--k)}
  #ann{top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:min(400px,calc(100% - 340px));box-shadow:3px 3px 0 rgba(0,0,0,.25)}#ann b{display:none}#ann span{font-size:14px;padding:5px 8px 2px}#annBar{height:5px}
@@ -174,10 +166,8 @@ body.menu #hud{visibility:hidden}body:not(.play) #stick,body:not(.play) #thint{d
 <div id="hud">
  <div class="tag"><b>Score</b><span id="score">0</span></div>
  <div class="tag"><b>Treats</b><span id="treats">0</span></div>
- <div class="tag" id="barkTag" hidden><b>Bark</b><span id="bark"><i></i><i></i><i></i></span></div>
  <div class="tag" id="comboTag" hidden><b>Combo</b><span id="combo">×1</span></div>
  <div class="tag" id="guardTag" hidden><b>Security</b><span id="guard">40m</span></div>
- <div class="tag" id="readyTag" hidden><b>★ Special</b><span>Ready!</span></div>
  <div class="tag" id="bossTag" hidden><b id="bossName">Scrubber</b><span id="bossHp">■■■</span></div>
  <div id="right"><div id="lives"></div><div id="aisle">Aisle 5</div></div>
 </div>
@@ -185,17 +175,17 @@ body.menu #hud{visibility:hidden}body:not(.play) #stick,body:not(.play) #thint{d
 <div id="ann" hidden><b>Attention shoppers</b><span id="annT"></span><div id="annBar"><i id="annFill"></i></div></div>
 <div id="pop"></div><div id="sub"></div>
 <div id="lb"></div>
-<button id="offer" hidden><span id="offerT">Manager spotted!</span> <kbd class="kb">E</kbd> <span id="offerA">Disrespect</span></button>
+<button id="offer" hidden><span id="offerT">Security on your tail!</span> <kbd class="kb">E</kbd> <span id="offerA">Prank him</span></button>
 <div id="ct" hidden><b id="ctB">The Manager</b><span id="ctS"></span></div>
 <div id="cq" hidden><div id="cqR"><b id="cqK">K</b></div><span id="cqW">Launch</span></div>
 <div id="qte" hidden><b id="qteK">J</b><span id="qteA">◀</span><div><i id="qteFill"></i></div></div>
-<div id="hint">← → steer · Space jump · J K L tricks · ↓ duck · Q bark · R zoomies · E specials · M mute</div>
+<div id="hint">← → steer · Space jump · J K L tricks · ↓ duck / drop · E prank · M mute</div>
 <div id="stick" hidden><i></i></div>
-<div id="thint" hidden><div>Drag to steer<small>left thumb</small></div><div>Tap to jump<small>swipe ← flip · ↑ spin · → backflip · ↓ bark</small></div></div>
+<div id="thint" hidden><div>Drag to steer<small>left thumb</small></div><div>Tap to jump<small>swipe ← flip · ↑ spin · → backflip · ↓ drop</small></div></div>
 <div id="airT"></div>
 <section class="card" id="title"><div>
  <h1>Clean-up on Aisle 5</h1>
- <p class="lede">One good dog. One giant pile of tennis balls. One wet-floor sign. Surf the whole store, take down three bosses and make it out the front door.</p>
+ <p class="lede">One good dog. One giant pile of tennis balls. One wet-floor sign. Surf the whole store, beat five bosses and teach the manager some respect.</p>
  <div class="wallet"><b id="walletT">0</b> treats to spend</div>
  <div class="menu"><button id="go" disabled>Loading…</button><button class="alt" id="shopB">Shop</button><button class="alt" id="howB">How to play</button></div>
  <span class="best" id="bestT"></span>
@@ -209,15 +199,13 @@ body.menu #hud{visibility:hidden}body:not(.play) #stick,body:not(.play) #thint{d
   <span><kbd>↓</kbd></span><span>Duck in the staff corridor. In the air: drop fast</span>
   <span>Big Air ramp</span><span><kbd>←</kbd><kbd>→</kbd> spin, <kbd>↑</kbd><kbd>↓</kbd> flip, <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>Space</kbd> grab. Land with the board flat</span>
   <span><kbd>Space</kbd> by a shelf</span><span>Grind the rail, jump again for the shelf top</span>
-  <span><kbd>Q</kbd></span><span>Bark Blast: clears the aisle ahead and hurts bosses. Costs 1 charge</span>
-  <span><kbd>R</kbd></span><span>Zoomies: smash through everything for a few seconds. Costs 3 charges</span>
-  <span><kbd>E</kbd></span><span>Specials: 30 treats without a hit brings out the manager, and security on your tail can be pranked. Then hit the keys on screen</span>
+  <span><kbd>E</kbd></span><span>Prank security when he is right behind you, then hit the keys on screen</span>
  </div>
  <div class="tc">
   <p class="lede">Drag anywhere on the left to steer. Tap the right side to jump. Swipe ← kickflip, ↑ spin, → backflip: on the ground it jumps and tricks in one go. Finish a trick just before you land for a Perfect.</p>
-  <p class="lede">Swipe ↓ for Bark Blast (1 charge), or Zoomies when all 3 are full. In the staff corridor swipe ↑ to jump and ↓ to duck. On the Big Air ramp, drag to flip and spin and swipe to grab. Prompts and pipes: swipe the way the arrow points.</p>
+  <p class="lede">Swipe ↓ in the air to drop fast. Tap the prank button when security is on your tail. In the staff corridor swipe ↑ to jump and ↓ to duck. On the Big Air ramp, drag to flip and spin and swipe to grab. Prompts and pipes: swipe the way the arrow points.</p>
  </div>
- <p class="lede" style="font-size:15px">Tricks, grinds and treats charge the Bark meter and build speed. The basement is a balance game, the freezer is ice, the staff corridor is a side-on dash, the flooded aisle is all shelf-top grinding with a drone to knock down, the checkout belts are rails, the garden centre has a mega ramp, and every lap of the store ends in a boss. Beat all three and surf out the exit. Every treat you grab is banked for the shop.</p>
+ <p class="lede" style="font-size:15px">Tricks and grinds build speed. The basement is a balance game, the freezer is ice, the staff corridor is a side-on dash, the no-floor aisle is all shelf-top grinding, the checkout belts are rails and the garden centre has a mega ramp. Beat the Stock-Bot, the Scrubber, the Forklift and the Bear, then take down the Manager in three rounds. Every treat you grab is banked for the shop.</p>
  <button class="alt back">Back</button>
 </div></section>
 <section class="card" id="shop" hidden><div>
@@ -233,7 +221,7 @@ body.menu #hud{visibility:hidden}body:not(.play) #stick,body:not(.play) #thint{d
  <h1 id="overT">Clean-up on Aisle 5!</h1>
  <p class="lede" id="overL">The store manager would like a word.</p>
  <div class="checks" id="oChecks" hidden></div>
- <div class="stats"><div><b id="oS">0</b>Score</div><div><b id="oT">0</b>Treats</div><div><b id="oBo">0</b>Bosses</div><div><b id="oM">0</b>Managers floored</div></div>
+ <div class="stats"><div><b id="oS">0</b>Score</div><div><b id="oT">0</b>Treats</div><div><b id="oBo">0</b>Bosses</div><div><b id="oM">0</b>Hits taken</div></div>
  <p class="bank" id="oBank"></p>
  <div class="row"><button id="again">Surf again</button><button class="alt" id="menuB">Menu</button><span class="best" id="oB"></span></div>
 </div></section>
@@ -255,10 +243,10 @@ const railAt=z=>Math.abs(z-Math.round(z/CH)*CH)<RAIL_LEN/2;
 const GL=[{x:RAIL_X,y:RAIL_Y+.07,n:'Rail grind',on:railAt,pts:1,jump:15},{x:HALF+.12,y:TOP_Y,n:'Top-shelf grind',on:()=>true,pts:1.6,jump:8.5}];
 // run layout: every 40-unit chunk k belongs to a section. n aisle, b collapsed floor (pipes), f freezer, s staff corridor (side view), c checkout, g garden centre (big air ramp), x boss
 // the run is three laps of the store (one boss each), then the exit (e): the front doors and the parking lot
-const CYCLE='nnnbbbbnnfffnssssnrrrrrrrncccnggggnxxxxxxxxxxxxn',EXIT_K=3+3*CYCLE.length,EXIT_Z=-EXIT_K*CH+CH/2,secOf=k=>k<3?'n':k>=EXIT_K?'e':CYCLE[(k-3)%CYCLE.length],secAt=z=>secOf(Math.round(-z/CH)),floorAt=z=>secAt(z)!=='b';
+const CYCLE='nnnbbbbnnfffnssssnrrrrrrrncccnggggnxxxxxxxxxxn',MGR_K=3+3*CYCLE.length,secOf=k=>k<3?'n':k>=MGR_K?'m':CYCLE[(k-3)%CYCLE.length],secAt=z=>secOf(Math.round(-z/CH)),floorAt=z=>!'br'.includes(secAt(z)),lapOf=z=>Math.floor((Math.round(-z/CH)-3)/CYCLE.length);
 // z of a section's front (dir 1) or back (dir -1) edge
 function secEdge(z,dir){let k=Math.round(-z/CH);const s=secOf(k);while(secOf(k-dir)===s)k-=dir;return -k*CH+dir*CH/2}
-const SECMSG={b:["The floor's cracking!",matchMedia('(pointer:coarse)').matches?'Drag left side to balance, swipe toward the next pipe':'Balance with ← →, hit J K L to switch pipes'],s:['Staff only!',matchMedia('(pointer:coarse)').matches?'Swipe ↑ to jump, ↓ to duck':'↑ or Space to jump, ↓ to duck'],g:['Garden centre','Mega ramp ahead. Go big!'],r:['Flooded aisle!',matchMedia('(pointer:coarse)').matches?'Stay on the shelves. Swipe ← → to jump across':'Stay on the shelves. ← → jump across, Space hops'],f:['Frozen foods','Slippery ice. Watch the freezer doors'],c:['Checkout lanes','Grind the belts past the scanners'],e:['The exit!','Surf out the front doors']};
+const SECMSG={b:["The floor's cracking!",matchMedia('(pointer:coarse)').matches?'Drag left side to balance, swipe toward the next pipe':'Balance with ← →, hit J K L to switch pipes'],s:['Staff only!',matchMedia('(pointer:coarse)').matches?'Swipe ↑ to jump, ↓ to duck':'↑ or Space to jump, ↓ to duck'],g:['Garden centre','Mega ramp ahead. Go big!'],r:["The floor's gone!",matchMedia('(pointer:coarse)').matches?'Grind the shelves. Swipe ← → to jump across':'Grind the shelves. ← → jump across, Space hops'],m:['Final boss!','The Manager wants a word'],f:['Frozen foods','Slippery ice. Watch the freezer doors'],c:['Checkout lanes','Grind the belts past the scanners']};
 const coarse=matchMedia('(pointer:coarse)').matches,fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 
 /* ---------- renderer & scene ---------- */
@@ -296,10 +284,9 @@ const saleTex=tex(256,256,(g,w)=>{g.fillStyle='#c79a63';g.fillRect(0,0,w,w);g.fi
 const hazTex=tex(128,128,(g,w)=>{g.fillStyle='#ffd21f';g.fillRect(0,0,w,w);g.fillStyle='#1a1a1a';for(let i=-2;i<3;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64+32,0);g.lineTo(i*64+32+w,w);g.lineTo(i*64+w,w);g.fill()}},[1,1]);
 const offerTex=tex(512,180,(g,w,h)=>{g.fillStyle='#ffd21f';g.fillRect(0,0,w,h);g.fillStyle='#e4002b';g.fillRect(0,0,w,66);g.fillStyle='#fff';g.textAlign='center';g.font='50px '+IMP;g.fillText('SPECIAL OFFER',w/2,52,w-30);g.fillStyle='#1a1a1a';g.font='56px '+IMP;g.fillText('TENNIS BALLS 3 FOR $5',w/2,140,w-30)});
 const CATS=['Pets & sports','Snacks','Breakfast cereal','Canned goods','Pasta & sauces','Cleaning','Bakery','Drinks','Frozen','Produce','Baking','Coffee & tea'];
-const SECN={b:['DANGER','Floor works below','#1a1a1a','#ffd21f'],f:['FROZEN','Freezer aisle','#1f6fd1','#fff'],c:['CHECKOUT','Lanes 1 to 3','#14905a','#fff'],x:['WARNING','Cleaning in progress','#6a2bd1','#ffd21f'],r:['FLOODED','Stay off the floor','#13c4ff','#fff'],e:['EXIT','Thanks for shopping','#14905a','#fff']};
+const SECN={b:['DANGER','Floor works below','#1a1a1a','#ffd21f'],f:['FROZEN','Freezer aisle','#1f6fd1','#fff'],c:['CHECKOUT','Lanes 1 to 3','#14905a','#fff'],x:['WARNING','Cleaning in progress','#6a2bd1','#ffd21f'],r:['NO FLOOR','Shelves only','#1a1a1a','#ffd21f'],m:['MANAGER','Staff office ahead','#1a1a1a','#e4002b']};
 const aisleTex=(n,s,sub)=>{const q=SECN[s];return tex(512,200,(g,w,h)=>{g.fillStyle=q?q[2]:'#e4002b';g.fillRect(0,0,w,h);g.fillStyle='#fffdf6';g.fillRect(10,124,w-20,66);g.fillStyle=q?q[3]:'#fff';g.textAlign='center';g.font='96px '+IMP;g.fillText(q?q[0]:'AISLE '+n,w/2,106,w-30);g.fillStyle='#1a1a1a';g.font='bold 44px Arial,sans-serif';g.fillText(q?q[1]:sub||CATS[(n-5)%CATS.length],w/2,172,w-40)})};
 const iceTex=tex(256,256,(g,w)=>{g.fillStyle='#cfeeff';g.fillRect(0,0,w,w);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=3;for(let i=0;i<9;i++){const x=rand(0,w),y=rand(0,w);g.beginPath();g.moveTo(x,y);g.lineTo(x+rand(-60,60),y+rand(20,90));g.stroke()}g.strokeStyle='#a9d8f2';g.strokeRect(0,0,w,w)},[HALF,CH/2]);
-const lotTex=tex(256,256,(g,w)=>{g.fillStyle='#3b3744';g.fillRect(0,0,w,w);g.fillStyle='#4b4656';for(let i=0;i<260;i++)g.fillRect(rand(0,w),rand(0,w),3,3);g.fillStyle='#fffdf6';g.fillRect(0,0,7,w*.5);g.fillRect(w-7,0,7,w*.5)},[2,CH/8]);
 const pizzaTex=tex(128,128,(g,w)=>{g.fillStyle='#e4002b';g.fillRect(0,0,w,w);g.fillStyle='#f6c453';g.beginPath();g.arc(w/2,w/2,44,0,TAU);g.fill();g.fillStyle='#c2361a';for(const[x,y]of[[50,48],[80,56],[60,80],[84,86],[42,74]]){g.beginPath();g.arc(x,y,8,0,TAU);g.fill()}},[1,1]);
 const beltTex=tex(64,64,(g,w)=>{g.fillStyle='#26262c';g.fillRect(0,0,w,w);g.fillStyle='#45454f';g.fillRect(0,0,w,10)},[1,8]);
 const grateTex=tex(128,128,(g,w)=>{g.fillStyle='#5a606a';g.fillRect(0,0,w,w);g.fillStyle='#1d2026';for(let y=10;y<w;y+=16)g.fillRect(10,y,w-20,8)});
@@ -309,7 +296,7 @@ const bossTex=tex(512,160,(g,w,h)=>{g.fillStyle='#1a1a1a';g.fillRect(0,0,w,h);g.
 const floorMat=std(0xffffff,{map:floorTex,roughness:.22}),ceilMat=new T.MeshBasicMaterial({color:0xfdf7ff}),lightMat=new T.MeshBasicMaterial({color:0xffffff});
 const shelfMat=std(0xf4f6ff),kickMat=std(0xe4002b),backMat=std(0xf3f1ea),edgeMat=std(0xffd21f),prodMat=std(0xffffff,{roughness:.55});
 const gFloor=new T.PlaneGeometry(HALF*2,CH),gCeil=new T.PlaneGeometry(HALF*2+3.4,CH),gBack=new T.BoxGeometry(.15,4.9,CH),gKick=new T.BoxGeometry(1.6,.35,CH),gShelf=new T.BoxGeometry(1.6,.08,CH),gEdge=new T.BoxGeometry(.05,.13,CH),gPost=new T.BoxGeometry(.12,4.9,.12),gLight=new T.BoxGeometry(.35,.06,7),gBox=new T.BoxGeometry(1,1,1),gCan=new T.CylinderGeometry(.5,.5,1,12);
-const iceMat=std(0xffffff,{map:iceTex}),lotMat=std(0xffffff,{map:lotTex}),pitMat=new T.MeshBasicMaterial({color:0x15121c}),wallMat=std(0x6b6470),beamMat=std(0xb0412b),tileMat=std(0xf3efe6),glassFrz=std(0xbfe6ff,{transparent:true,opacity:.3}),frameMat=std(0xe9eef2);
+const iceMat=std(0xffffff,{map:iceTex}),pitMat=new T.MeshBasicMaterial({color:0x15121c}),wallMat=std(0x6b6470),beamMat=std(0xb0412b),tileMat=std(0xf3efe6),glassFrz=std(0xbfe6ff,{transparent:true,opacity:.3}),frameMat=std(0xe9eef2);
 const gPitWall=new T.PlaneGeometry(CH,7),gBeam=new T.BoxGeometry(HALF*2,.45,.45),gTile=new T.BoxGeometry(1.25,.15,1.1),gGlass=new T.BoxGeometry(.04,4.3,CH),gMull=new T.BoxGeometry(.09,4.3,.12);
 const gRail=new T.CylinderGeometry(.07,.07,RAIL_LEN,10).rotateX(Math.PI/2),gBracket=new T.BoxGeometry(.4,.08,.08),railMat=std(0xc9d3dc);
 const LV=[.39,1.49,2.59,3.69],PACK=[0xff2e88,0x2b59ff,0xa6ff00,0xffd23f,0xff7a00,0x00e5ff,0x8a2be2,0xffffff,0xff4d4d,0x00c2a8,0xfff36b,0xff9ff3,0x5bff9e,0x1a1aff];
@@ -330,9 +317,8 @@ const corTex=tex(512,256,(g,w,h)=>{g.fillStyle='#d9d2e3';g.fillRect(0,0,w,h);g.s
  g.fillStyle='#ffd21f';g.fillRect(0,h-44,w,44);g.fillStyle='#1a1a1a';for(let x=-40;x<w;x+=40){g.beginPath();g.moveTo(x,h);g.lineTo(x+20,h);g.lineTo(x+44,h-44);g.lineTo(x+24,h-44);g.fill()}
  g.fillStyle='#e4002b';g.textAlign='center';g.font='58px '+IMP;g.fillText('STAFF ONLY',w/2,118);g.fillStyle='#2a2a33';g.font='26px '+IMP;g.fillText('NO DOGS · NO BALLS · NO FUN',w/2,156)},[2,1]);
 const concTex=tex(128,128,(g,w)=>{g.fillStyle='#9c97a6';g.fillRect(0,0,w,w);g.strokeStyle='#857f90';g.lineWidth=3;g.strokeRect(0,0,w,w);g.fillStyle='#ffd21f';g.fillRect(w*.86,0,6,w)},[2,CH/4]);
-const waterTex=tex(128,128,(g,w)=>{g.fillStyle='#2bb8f0';g.fillRect(0,0,w,w);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=4;for(let i=0;i<5;i++){const y=rand(0,w),x=rand(0,w*.6);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+20,y-8,x+44,y);g.stroke()}},[2,CH/6]);
 const lawnTex=tex(64,64,(g,w)=>{g.fillStyle='#62d65a';g.fillRect(0,0,w,w);g.fillStyle='#49bd45';g.fillRect(0,0,w,w/2)},[1,CH/4]);
-const waterMat=std(0xffffff,{map:waterTex}),corWallMat=std(0xffffff,{map:corTex}),concMat=std(0xffffff,{map:concTex}),lawnMat=std(0xffffff,{map:lawnTex}),boxM=std(0xc79a63),corPipeM=[std(0xc8743a),std(0x8d99a6)];
+const corWallMat=std(0xffffff,{map:corTex}),concMat=std(0xffffff,{map:concTex}),lawnMat=std(0xffffff,{map:lawnTex}),boxM=std(0xc79a63),corPipeM=[std(0xc8743a),std(0x8d99a6)];
 const gCorWall=new T.PlaneGeometry(CH,8),gCorPipe=new T.CylinderGeometry(.16,.16,CH,10).rotateX(Math.PI/2),gPole=new T.CylinderGeometry(.14,.14,22,8),gBanner=new T.PlaneGeometry(1.6,3.4),gPot=new T.CylinderGeometry(.45,.33,.7,12),gBush=new T.SphereGeometry(.7,12,10);
 const poleMat=std(0xe9eef2),potM=std(0xd2691e),bushM=std(0x2fae4a),bannerMats=[0xff2e88,0x00e5ff,0xa6ff00].map(c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));
 function makeChunk(){
@@ -370,25 +356,16 @@ function makeChunk(){
 }
 // bold shelving colours: [back panel, kick plate + uprights]; normal aisles cycle, sections have their own
 const SHELF={n:[[0x2b59ff,0xff2e88],[0xff2e88,0xffd23f],[0x00c2a8,0xff7a00],[0x8a2be2,0xa6ff00],[0xff7a00,0x2b59ff],[0x13c4ff,0xff2e88]],
- b:[0x3a2a5c,0xffd23f],f:[0xbfeaff,0x2b59ff],c:[0x19d38a,0xffd23f],x:[0xff2e88,0x8a2be2],r:[0x13c4ff,0xffd23f]};
+ b:[0x3a2a5c,0xffd23f],f:[0xbfeaff,0x2b59ff],c:[0x19d38a,0xffd23f],x:[0xff2e88,0x8a2be2],r:[0x3a2a5c,0xffd23f],m:[0x1a1a1a,0xe4002b]};
 // sky/fog colour per section, blended as you travel
-const SKY={n:0xffe45c,b:0x4a2275,f:0x9be8ff,s:0xffb347,r:0x4fe3ff,c:0x8fffc4,g:0x7fd8ff,x:0xff5aa8,e:0xff8a5c};
+const SKY={n:0xffe45c,b:0x4a2275,f:0x9be8ff,s:0xffb347,r:0x9b7bff,m:0xff6b4a,c:0x8fffc4,g:0x7fd8ff,x:0xff5aa8,e:0xff8a5c};
 const chunks=Array.from({length:NCH},makeChunk);
 function placeChunk(c,k){c.g.position.z=-k*CH;if(c.k===k)return;c.k=k;const s=secOf(k);
  if(c.sign.material.map)c.sign.material.map.dispose();c.sign.material.map=aisleTex(5+k,s,k>=3&&s==='n'?THEMES[themeOf(k)].n:'');c.sign.material.needsUpdate=true;
  const pal=SHELF[s]||SHELF.n[k%SHELF.n.length];c.backM.color.setHex(pal[0]);c.kickM.color.setHex(pal[1]);c.postM.color.setHex(pal[1]);
- c.floor.visible=s!=='b';c.floor.material=s==='f'?iceMat:s==='e'?lotMat:s==='s'?concMat:s==='g'?lawnMat:s==='r'?waterMat:floorMat;c.inside.visible=!'esg'.includes(s);c.pit.visible=s==='b';c.frz.visible=s==='f';c.cor.visible=s==='s';c.air.visible=s==='g';
- c.debF.visible=s==='b'&&secOf(k-1)!=='b';c.debB.visible=s==='b'&&secOf(k+1)!=='b'}
+ const pitS='br'.includes(s);c.floor.visible=!pitS;c.floor.material=s==='f'?iceMat:s==='s'?concMat:s==='g'?lawnMat:floorMat;c.inside.visible=!'sg'.includes(s);c.pit.visible=pitS;c.frz.visible=s==='f';c.cor.visible=s==='s';c.air.visible=s==='g';
+ c.debF.visible=pitS&&secOf(k-1)!==s;c.debB.visible=pitS&&secOf(k+1)!==s}
 
-/* ---------- the way out: front wall with sliding doors at EXIT_Z, lamp posts in the parking lot ---------- */
-const exitTex=tex(512,128,(g,w,h)=>{g.fillStyle='#14905a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.textAlign='center';g.font='70px '+IMP;g.fillText('EXIT',w/2,72);g.font='30px '+IMP;g.fillText('THANK YOU FOR SHOPPING',w/2,112,w-30)});
-const exitDoor=(()=>{const g=new T.Group(),wall=std(0xfffdf6),dark=std(0x2a2a33),gl=std(0xbfe6ff,{transparent:true,opacity:.35}),lamp=std(0x2a2a33),bulb=new T.MeshBasicMaterial({color:0xfff3b0});
- for(const s of[-1,1])mk(new T.BoxGeometry(4,8.6,.6),wall,s*7.5,4.3,0,g);
- mk(new T.BoxGeometry(19,3.4,.6),wall,0,6.9,0,g);mk(new T.BoxGeometry(11,.1,.8),dark,0,5.2,.1,g);
- const sign=new T.Mesh(new T.PlaneGeometry(6,1.5),new T.MeshBasicMaterial({map:exitTex}));sign.position.set(0,6.9,.31);g.add(sign);
- const doors=[-1,1].map(s=>{const d=mk(new T.BoxGeometry(5.6,5.2,.12),gl,s*2.8,2.6,0,g);d.castShadow=false;mk(new T.BoxGeometry(.14,5.2,.18),dark,-s*2.73,0,0,d);return d});
- for(const z of[-14,-42,-70])for(const s of[-1,1]){mk(new T.CylinderGeometry(.09,.12,6,8),lamp,s*6.3,3,z,g);mk(new T.BoxGeometry(1.2,.14,.4),lamp,s*5.8,6,z,g);const b=new T.Mesh(new T.BoxGeometry(.8,.06,.3),bulb);b.position.set(s*5.8,5.92,z);g.add(b)}
- g.position.z=EXIT_Z;scene.add(g);return{g,doors,op:0}})();
 
 /* ---------- the dog ---------- */
 // a scruffy street mutt: orange coat, brown saddle, white socks and bib, headphones and a bandana
@@ -451,11 +428,7 @@ const gBoard=new T.BoxGeometry(1.25,.1,2),boardM=[yel,yel,signMat,yel,yel,yel]; 
 const mySide=std(0xffd21f),myTop=std(0xffffff,{map:signTex}),board=mk(gBoard,[mySide,mySide,myTop,mySide,mySide,mySide],0,.05,0,inner);
 let dog=makeDog();inner.add(dog.d);
 // gold ring under the board while the manager special is ready
-const aura=new T.Mesh(new T.RingGeometry(1.1,1.45,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffd21f,transparent:true,opacity:.85,depthWrite:false,fog:false}));aura.position.y=.02;aura.layers.set(1);aura.visible=false;inner.add(aura);
 
-// pink ring while Zoomies run; the Bark Blast shockwave
-const zoomRing=new T.Mesh(new T.RingGeometry(1.2,1.6,6).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xff2e88,transparent:true,opacity:.9,depthWrite:false,fog:false}));zoomRing.position.y=.03;zoomRing.layers.set(1);zoomRing.visible=false;inner.add(zoomRing);
-const wave=new T.Mesh(new T.RingGeometry(.85,1.15,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xfff36b,transparent:true,depthWrite:false,fog:false}));wave.layers.set(1);wave.visible=false;scene.add(wave);let waveT=0;
 
 /* ---------- shop: treats banked at the end of each run buy coats, gear and boards ---------- */
 const boardArt=(bg,draw)=>()=>tex(256,384,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);draw(g,w,h);g.strokeStyle='#1a1a1a';g.lineWidth=10;g.strokeRect(12,12,w-24,h-24)});
@@ -578,7 +551,7 @@ const floorMark=c=>new T.MeshBasicMaterial({map:stripeTex(c),transparent:true,op
 const duckSign=signMatOf((g,w)=>{g.beginPath();g.arc(w/2,w/2,56,0,TAU);g.fillStyle='#00e5ff';g.fill();g.lineWidth=10;g.strokeStyle='#1a1a1a';g.stroke();
  g.fillStyle='#1a1a1a';g.beginPath();g.moveTo(w/2,96);g.lineTo(w/2+27,60);g.lineTo(w/2+10,60);g.lineTo(w/2+10,30);g.lineTo(w/2-10,30);g.lineTo(w/2-10,60);g.lineTo(w/2-27,60);g.closePath();g.fill()});
 const jumpFloor=floorMark('#ffd23f'),dodgeFloor=floorMark('#ff1f3d'),duckFloor=floorMark('#00e5ff'),gMarkFloor=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
-const JUMP=new Set(['cans','melons','crate','cone','bball','top']),DODGE=new Set(['tower','door','stack']);
+const JUMP=new Set(['cans','melons','crate','cone','bball','top','shock']),DODGE=new Set(['tower','door','stack']);
 function markers(o,dx=0){const low=JUMP.has(o.kind),duck=o.kind==='bar';if(!low&&!duck&&!DODGE.has(o.kind))return;const g=o.grp,list=[];
  const sp=new T.Sprite(low?jumpSign:duck?duckSign:dodgeSign);sp.scale.set(1.15,1.15,1);sp.position.set(dx,duck?o.y0+1.6:(o.kind==='door'?2.7:o.h)+.8,0);sp.layers.set(1);g.add(sp);list.push(sp);
  if(o.kind!=='door'&&o.kind!=='bball'){const f=new T.Mesh(gMarkFloor,low?jumpFloor:duck?duckFloor:dodgeFloor);f.scale.set(o.hw*2+.5,1,o.hd*2+1.6);f.position.set(dx,.025,.5);f.layers.set(1);g.add(f);list.push(f)}
@@ -593,6 +566,7 @@ function add(kind,x,z,y=0,type){let g,o;
  else if(kind==='tow'){g=OB.cart[3]();g.rotation.y=0;mk(gFlagPole,metal,.55,2.3,.95,g);const fl=new T.Mesh(gFlag,boostMat);fl.position.set(.55,2.75,.95);g.add(fl);o={hw:.8,hd:1,h:2.3,spd:Math.max(P.S,16)*.55}}
  else if(kind==='pup'){const p=pups.find(p=>!p.used);if(!p)return null;p.used=true;g=p.g;g.rotation.set(0,0,0);o={hw:.7,hd:1,h:2.4,spd:Math.max(P.S,16)*.7,pup:p,bumped:0,sq:0}}
  else if(kind==='spill'){g=mkSpill(type);o={hw:1.1,hd:1.4,h:0,type}}
+ else if(kind==='shock'){g=new T.Group();const r=new T.Mesh(gShock,shockMat);r.position.y=.2;g.add(r);o={hw:5.3,hd:.3,h:.45,spd:-6}}
  else if(kind==='stack'){g=new T.Group();for(let i=0;i<4;i++)mk(gStock,i===3?[cardMat,cardMat,cardMat,cardMat,saleMat,cardMat]:cardMat,rand(-.07,.07),.225+i*.45,0,g).rotation.y=rand(-.2,.2);o={hw:.55,hd:.5,h:1.8}} // too tall to hop: jump across
  else if(kind==='bar'){g=new T.Group();const y0=1.45;mk(gBar,barMat,0,y0+.45,0,g);for(const sd of[-1,1])mk(gChain,metal,sd*2.6,(y0+7.9)/2,0,g).scale.y=6.1-y0;o={hw:3,hd:.3,h:0,y0}} // duck under it
  else if(kind==='bball'){g=new T.Group();const b=mk(gBBall,bballMat,0,.6,0,g);o={hw:.6,hd:.6,h:1.2,spd:-9,spinner:b}} // rolls toward you
@@ -623,11 +597,11 @@ function bigRow(z){const e=secEdge(z,1);if(bigKey===e)return;bigKey=e;treatLine(
  ban.position.z=zc-38;put(ban,{kind:'deco',x:0,z:zc-38,hw:0,hd:0,h:0});
  const pad=new T.Group(),pm=new T.Mesh(gPad,padMat);pm.position.y=.03;pm.layers.set(1);pad.add(pm);pad.position.z=zc-KL/2-72;put(pad,{kind:'deco',x:0,z:zc-KL/2-72,hw:0,hd:0,h:0});
  const zt=zc-KL/2;for(let i=1;i<=8;i++){const tt=i*.3;add('treat',0,zt-24*tt,KH+1.2+21*tt-7.5*tt*tt)}} // +1.2: treats are caught at the dog's middle, not the board
-// flooded aisle: the first stretch has boxes on the shelf tops; after that the Stock-Bot does the dropping
+// no-floor aisle: boxes on the shelf tops to jump across from; in lap 1 the Stock-Bot does the dropping instead
 const DRONE_IN=40; // how far into the section the drone shows up
 function floodRow(z){const e=secEdge(z,1);if(e-z<24||secAt(z-16)!=='r')return; // climb-in zone and the way out
  const sd=pick([-1,1]),x=sd*(HALF+.3),y=TOP_Y-.03;
- if(e-z<DRONE_IN-6){const r=Math.random();if(r<.45)add('top',x,z,y);else if(r<.8)add('stack',x,z,y);else{add('top',x,z,y);add('top',-x,z-10,y)}}
+ if(lapOf(z)>0||e-z<DRONE_IN-6){const r=Math.random();if(r<.5)add('top',x,z,y);else if(r<.88)add('stack',x,z,y);else{add('top',x,z,y);add('top',-x,z-12,y)}}
  for(let j=0;j<4;j++)add('treat',-sd*GL[1].x,z+2-j*2.4,TOP_Y+.85)}
 // one-lane extras scattered through the aisles
 function feature(k,x,z){
@@ -661,7 +635,8 @@ function row(z){
  if(sec==='r'){floodRow(z);return}
  if(sec==='c'){beltRow(z);return}
  const lanes=[-3,0,3].sort(()=>Math.random()-.5);
- if(sec==='x'){if(Math.random()<.5)treatLine(lanes[1],z,1.15,3);return} // boss fights: the boss is the only hazard
+ if(sec==='x'||sec==='m'){if(Math.random()<.5)treatLine(lanes[1],z,1.15,3);return} // boss fights: the boss is the only hazard
+ if(secAt(z+30)!==sec){treatLine(lanes[0],z);return} // first 30 of a section: the camera is settling after pipes, corridor, shelves or a boss
  rowN++;
  if(P.forceN>0){P.forceN--;feature(P.force,lanes[2],z-8)} // an announcement asked for this
  if(rowN%5===0){treatLine(lanes[0],z);return}             // breathing room: every 5th row is treats only
@@ -788,7 +763,6 @@ const BOSSES=[
  {id:'bear',name:'Bargain Bear!',short:'Bear',tip:'Stomp its head when it squashes down. 3 hits!',w:1.9,top:2.75,m:bear,bounce:true,
   hurt:'Bear hug!',down:'Bear deflated!',brake:'It is getting tired!',dropT:[1,1.6],drop:(x,z)=>add('bball',x,z)},
 ];
-let bossN=0;
 
 /* ---------- the store manager (cutscene target) and his props ---------- */
 const manager=(()=>{const g=new T.Group(),shirt=std(0xf4f4f0),pants=std(0x3a3f4a),tie=std(0xe4002b),skin=std(0xf0b48a),hair=std(0x5a3a22),dark=std(0x1b1020),badge=std(0xffd21f),clip=std(0x8a5a2b);
@@ -801,16 +775,80 @@ const manager=(()=>{const g=new T.Group(),shirt=std(0xf4f4f0),pants=std(0x3a3f4a
  mk(new T.BoxGeometry(.24,.06,.06),hair,0,-.08,.24,head);mk(new T.BoxGeometry(.12,.03,.02),dark,0,-.15,.24,head);
  const arms=[-1,1].map(s=>{const a=new T.Group();a.position.set(s*.42,1.62,0);g.add(a);mk(new T.BoxGeometry(.16,.6,.18),shirt,0,-.3,0,a);mk(new T.SphereGeometry(.09,8,6),skin,0,-.62,0,a);return a});
  const cb=new T.Group();cb.position.set(0,-.55,.15);arms[1].add(cb);mk(new T.BoxGeometry(.3,.4,.03),clip,0,0,0,cb);mk(new T.BoxGeometry(.26,.32,.01),lightMat,0,-.02,.02,cb);
- g.visible=false;scene.add(g);return{g,head,arms}})();
+ g.visible=false;scene.add(g);return{g,head,arms,skin}})();
 // the "package" is only ever shown as a pixelated CENSORED block
 const censorTex=tex(128,128,(g,w)=>{for(let y=0;y<w;y+=16)for(let x=0;x<w;x+=16){g.fillStyle=pick(['#6b4a2b','#8a6239','#a8835a','#c9a77c','#e8c9a0']);g.fillRect(x,y,16,16)}g.fillStyle='#000';g.fillRect(0,48,w,32);g.fillStyle='#fff';g.font='bold 21px Arial,sans-serif';g.textAlign='center';g.fillText('CENSORED',w/2,71,w-8)});
 const pkg=new T.Mesh(new T.BoxGeometry(.5,.5,.5),new T.MeshBasicMaterial({map:censorTex}));pkg.visible=false;scene.add(pkg);
 const cineRamp=mk(gRamp,rampMat);cineRamp.visible=false;scene.add(cineRamp);
+// his face goes from peach to furious red, one step per round
+const mgrFury=n=>manager.skin.color.setHex([0xf0b48a,0xff8f6e,0xff4a3a][Math.min(2,n)]);
+const pkgs=[];
+
+/* ---------- the manager's rides: a rocket cart, a pallet jack, and the MECHA-MANAGER suit ---------- */
+const mgrCart=(()=>{const g=new T.Group(),c=OB.cart[3]();c.rotation.y=0;c.scale.setScalar(1.3);g.add(c);const fire=std(0xff7a00,{emissive:0xff3300});
+ mk(new T.BoxGeometry(1.4,.4,.5),black,0,.5,1.55,g);
+ const flames=[-.45,.45].map(x=>{const f=mk(new T.ConeGeometry(.22,.9,8),fire,x,.55,2.05,g);f.rotation.x=Math.PI/2;return f}); // rockets on the back, facing you
+ g.visible=false;scene.add(g);return{g,seat:new T.Vector3(0,1.17,0),spin:[],flames}})();
+const mgrJack=(()=>{const g=new T.Group(),o=std(0xff7a00),dk=std(0x2a2a33);
+ mk(new T.BoxGeometry(1.5,.3,1.4),o,0,.35,.3,g);mk(new T.BoxGeometry(1.4,.6,.5),o,0,.6,1.05,g);
+ for(const x of[-.45,.45])mk(new T.BoxGeometry(.3,.14,2),dk,x,.15,-1.2,g);
+ mk(new T.BoxGeometry(1.4,1,1.2),std(0xc79a63),0,.75,-1.4,g); // a stolen pallet of kibble
+ mk(new T.CylinderGeometry(.05,.05,1.3,8),dk,0,1.2,1.25,g).rotation.x=.35;mk(new T.BoxGeometry(.8,.1,.1),dk,0,1.85,1.45,g);
+ const spin=[-.6,.6].map(x=>mk(gWheel,black,x,.12,.8,g));
+ g.visible=false;scene.add(g);return{g,seat:new T.Vector3(0,.5,.2),spin}})();
+const mechaTex=tex(256,96,(g,w,h)=>{g.fillStyle='#ffd21f';g.fillRect(0,0,w,h);g.fillStyle='#1a1a1a';g.textAlign='center';g.font='44px '+IMP;g.fillText('MGR-9000',w/2,48,w-16);g.font='20px '+IMP;g.fillText('EMPLOYEE OF THE MONTH',w/2,80,w-16)});
+const mecha=(()=>{const g=new T.Group(),red=std(0xe4002b),wht=std(0xfffdf6),dk=std(0x2a2a33),yel=std(0xffd21f),gl=std(0xbfe6ff,{transparent:true,opacity:.3}),vis=std(0xff2e2e,{emissive:0x550000});
+ const hip=new T.Group();hip.position.y=2.6;g.add(hip);
+ const legs=[-1,1].map(s=>{const l=new T.Group();l.position.set(s*1.05,2.6,0);g.add(l);mk(new T.BoxGeometry(.8,1.3,.9),dk,0,-.65,0,l);mk(new T.BoxGeometry(.75,1.2,.85),red,0,-1.85,.05,l);mk(new T.BoxGeometry(1.1,.3,1.5),dk,0,-2.45,.1,l);return l});
+ // an open cockpit: back block with the scanner head, low front, side walls, a glass screen
+ mk(new T.BoxGeometry(3.2,2.75,1.1),red,0,1.375,-.55,hip);mk(new T.BoxGeometry(3.2,.8,1.1),red,0,.4,.55,hip);
+ for(const s of[-1,1])mk(new T.BoxGeometry(.4,1.65,1.1),red,s*1.4,1.625,.55,hip);
+ mk(new T.BoxGeometry(2.4,1.2,.08),gl,0,1.4,1.1,hip).castShadow=false;mk(new T.BoxGeometry(2.6,.2,.25),yel,0,.85,1.15,hip);
+ const dec=new T.Mesh(new T.PlaneGeometry(2.2,.8),new T.MeshBasicMaterial({map:mechaTex}));dec.position.set(0,.4,1.11);hip.add(dec);
+ const head=new T.Group();head.position.set(0,3.05,-.55);hip.add(head);mk(new T.BoxGeometry(1.4,.6,.9),dk,0,0,0,head);const visor=mk(new T.BoxGeometry(1.2,.16,.06),vis,0,.05,.46,head);mk(new T.CylinderGeometry(.04,.04,.7,6),metal,.5,.6,0,head);
+ const arms=[-1,1].map(s=>{const a=new T.Group();a.position.set(s*1.95,2.2,-.2);hip.add(a);mk(new T.BoxGeometry(.9,.6,1),yel,0,.25,0,a);
+  mk(new T.BoxGeometry(.55,1.7,.55),wht,0,-.8,0,a);for(const y of[-.4,-1.1])mk(new T.BoxGeometry(.62,.06,.62),red,0,y,0,a);
+  const h=new T.Mesh(gBasket,wire);h.scale.setScalar(.55);h.position.set(0,-1.95,.1);a.add(h);return a});
+ g.visible=false;scene.add(g);return{g,hip,legs,arms,visor,seat:new T.Vector3(0,.8,.35),seatP:hip,ms:.75,spin:[],kn:0}})();
+function mechaAnim(dt){const m=mecha;m.kn+=((boss.ph==='brake'?1:0)-m.kn)*(1-Math.exp(-dt*4));const w=Math.sin(t*5)*(1-m.kn)*.45;
+ m.legs[0].rotation.x=w;m.legs[1].rotation.x=-w;m.hip.position.y=2.6-m.kn*1+Math.abs(Math.sin(t*5))*.12*(1-m.kn);
+ m.arms.forEach((a,i)=>a.rotation.x=Math.sin(t*5+i*Math.PI)*.35*(1-m.kn)-m.kn*.7);m.visor.material.emissive.setHex((t*6|0)%2?0xff0000:0x550000)}
+const cartAnim=()=>{for(const f of mgrCart.flames)f.scale.set(1,1+Math.random()*.6,1)};
+const shockMat=new T.MeshBasicMaterial({color:0x7dfcff,transparent:true,opacity:.85}),gShock=new T.BoxGeometry(10.6,.4,.5);
+// the final boss: three rounds, angrier every time
+const MGR=[
+ {id:'mgr1',name:'THE MANAGER!',short:'Manager 1/3',tip:'He hurls stock at you. When he runs out of breath, jump into his cart!',w:1.6,top:3.2,m:mgrCart,mgr:1,anim:cartAnim,hurt:'Run over!',brake:'Out of breath!',dropT:[.8,1.2],drop:(x,z)=>add(pick(['cans','cans','cone','crate']),x,z)},
+ {id:'mgr2',name:'FURIOUS MANAGER!',short:'Manager 2/3',tip:'Faster and swervier. Jump into the pallet jack when it stalls!',w:1.5,top:2.9,m:mgrJack,mgr:1,swerve:true,hurt:'Jacked up!',brake:'It stalled!',dropT:[.7,1],drop:(x,z)=>add(Math.random()<.5?'tower':pick(LOW),boss.x,z)},
+ {id:'mecha',name:'MECHA-MANAGER!',short:'Manager 3/3',tip:'Jump the shockwaves. When it kneels, jump into the cockpit!',w:2.4,top:3.4,m:mecha,mgr:1,anim:mechaAnim,hurt:'Stomped flat!',brake:'Cockpit open!',dropT:[.9,1.3],drop:(x,z)=>Math.random()<.55?add('shock',0,z):add('tower',x,z)}];
+
+/* ---------- beaten bosses stay where they fell: they ease into a crashed pose and smoke ---------- */
+const smokeMat=new T.MeshBasicMaterial({color:0x5e5868,transparent:true,opacity:.45,depthWrite:false}),gPuff=new T.SphereGeometry(.45,8,6);
+let wrecks=[];
+function wreck(g,pos,rot,scl){const w={g,p0:g.position.clone(),q0:g.quaternion.clone(),s0:g.scale.clone(),p1:pos,q1:new T.Quaternion().setFromEuler(rot),s1:typeof scl==='number'?new T.Vector3(scl,scl,scl):new T.Vector3(...scl),t:0,puffs:[]};
+ g.visible=true;for(let i=0;i<5;i++){const m=new T.Mesh(gPuff,smokeMat);m.layers.set(1);scene.add(m);w.puffs.push({m,k:i/5,x:rand(-.6,.6)})}wrecks.push(w)}
+function wreckUpdate(dt){for(const w of wrecks){w.t=Math.min(1,w.t+dt/1.1);const e=ease(w.t);w.g.position.lerpVectors(w.p0,w.p1,e);w.g.quaternion.copy(w.q0).slerp(w.q1,e);w.g.scale.lerpVectors(w.s0,w.s1,e);
+  for(const p of w.puffs){p.k=(p.k+dt*.35)%1;p.m.position.set(w.p1.x+p.x+Math.sin(p.k*7)*.3,Math.max(w.p1.y,0)+.6+p.k*4.5,w.p1.z);p.m.scale.setScalar(.4+p.k*1.6)}
+  if(w.p1.z>P.z+30){w.g.visible=false;for(const p of w.puffs)scene.remove(p.m);w.gone=1}}
+ wrecks=wrecks.filter(w=>!w.gone)}
+function clearWrecks(){for(const w of wrecks)for(const p of w.puffs)scene.remove(p.m);wrecks=[]}
+// crashed poses, pushed against the shelves so the aisle stays open: [x, y], rotation, scale
+const WRECK={scrubber:s=>[[s*4.8,2.6],[Math.PI,0,s*.12],.75],forklift:s=>[[s*3.9,1.05],[0,s*.5,s*1.5],1],bear:s=>[[s*3.3,.02],[0,.7,0],[1.35,.12,1.35]],
+ mgr1:s=>[[s*3.8,.75],[0,s*.4,s*1.45],1],mgr2:s=>[[s*3.9,.35],[0,s*1.2,s*.25],1]};
+function wreckOf(b){const g=b.m.g,sd=Math.sign(g.position.x)||pick([-1,1]),[q,r,sc]=WRECK[b.id](sd);wreck(g,new T.Vector3(q[0],q[1],g.position.z),new T.Euler(...r),sc)}
+
+/* a boss never gets away: while it is up, the section loops back on itself (every chunk of it looks the same) */
+function rebase(D){const end=secEdge(P.z,-1);
+ objs=objs.filter(o=>{const out=o.z<end;if(out)drop(o);return!out});nextZ=Math.max(nextZ,end);
+ P.z+=D;nextZ+=D;camera.position.z+=D;P.ck=Math.round(-P.z/CH);
+ for(const o of objs){o.z+=D;o.grp.position.z+=D}
+ for(const b of trail)b.p.z+=D;for(let i=0;i<SPN;i++)spPos[i*3+2]+=D;
+ for(const w of wrecks){w.p0.z+=D;w.p1.z+=D;w.g.position.z+=D}
+ for(const c of chunks)placeChunk(c,c.k-D/CH)}
 
 /* ---------- state ---------- */
 const P={};let state='title',t=0,last=0,shake=0,pileOn=false,best=0,jumpBuf=0,muted=false,overShown=false,rideH=0;
 const keys={};
-// quick and safe, medium, slow and big (a plain jump is too short for a backflip: ramps, vents, rail pops). m = speed, b = Bark charge
+// quick and safe, medium, slow and big (a plain jump is too short for a backflip: ramps, vents, rail pops). m = speed gained
 const TR={flip:{n:'Kickflip',d:.38,pts:100,m:.5,b:.15,tr:1},spin:{n:'360 Pup Spin',d:.55,pts:200,m:.9,b:.3,tr:1},back:{n:'Backflip',d:.9,pts:400,m:1.6,b:.5,tr:1}};
 const GRABS={L:'Nose grab',U:'Indy',R:'Tail grab',D:'Superdog'},SW={L:'flip',U:'spin',R:'back'};
 const HYPE=['Sick!','Rad!','Good boy!','Pawsome!','Tubular!','Woof!','Clean!','Gnarly!'];
@@ -831,7 +869,6 @@ function musicMix(){if(!mus||!mus.g)return;const sec=state==='surf'?secAt(P.z):'
  else if(state==='cine'){cut=cine.q?1400:5000;gain=.4;rate=cine.q?.82:1} // ducked; slow-mo prompts drag the tape
  else if(sec==='b')cut=750;                                           // underground: the store is upstairs
  else if(boss.on)rate=1.05;
- else if(P.zoom>0)rate=1.06;
  if(muted)gain=0;
  const key=cut+'|'+gain+'|'+rate;if(key===mus.key)return;mus.key=key;const n=ac.currentTime;
  mus.f.frequency.setTargetAtTime(cut,n,.12);mus.g.gain.setTargetAtTime(gain,n,.15);mus.s.playbackRate.setTargetAtTime(rate,n,.1)}
@@ -844,23 +881,19 @@ function hud(){$('lives').innerHTML=[0,1,2].map(i=>`<span class="${i<P.lives?'':
 const aisleNo=()=>5+Math.max(0,Math.floor((-P.z-12)/CH));
 // minor popups (bumps, spills, mid-air trick names) never cover a big one that is still on screen
 let popT=-9;
-let barkKey='';
-function barkHud(){const on=state==='surf',k=on?(P.bark*10|0)+'|'+(P.zoom>0):'';if(k===barkKey)return;barkKey=k;$('barkTag').hidden=!on;if(!on)return;
- [...$('bark').children].forEach((p,i)=>{const f=clamp(P.bark-i,0,1);p.style.setProperty('--f',f*100+'%');p.classList.toggle('full',f>=1)});
- $('barkTag').classList.toggle('zoom',P.bark>=3)}
 function popup(main,sub='',cls='',minor=false){if(minor&&t-popT<.9)return;if(!minor)popT=t;for(const[id,txt]of[['pop',main],['sub',sub]]){const e=$(id);e.textContent=txt;e.className='';void e.offsetWidth;e.className='show '+cls}}
 
 function reset(){
  for(const o of objs)drop(o);objs=[];nextZ=PILE_Z-48;inPipes=false;
  Object.assign(P,{x:0,y:0,z:0,vx:0,vy:0,S:0,grounded:true,onRamp:null,invuln:0,stun:0,lives:3,score:0,treats:0,dist:0,combo:1,air:[],trick:null,queue:null,squash:0,timer:0,roll:0,trailT:0,
-  gs:null,gp:0,gT:0,gcd:0,mom:0,bal:0,balV:0,hop:null,qte:null,pipes:0,offer:0,offerWait:0,offerK:'',guardCD:20,bark:0,barkTold:0,zoom:0,bosses:0,bank:0,nextCine:30,streak:0,floored:0,ck:-1,tow:null,towT:0,boost:0,wob:0,guard:40,whT:0,annT:8,force:null,forceN:0,secA:'n',drones:0,rIn:0,pend:null,trickEnd:-9,duck:0,sideW:0,bigW:0,big:null,onKick:null});
+  gs:null,gp:0,gT:0,gcd:0,mom:0,bal:0,balV:0,hop:null,qte:null,pipes:0,offer:0,offerK:'',guardCD:20,bosses:0,bank:0,mPhase:0,hitsT:0,ck:-1,tow:null,towT:0,boost:0,wob:0,guard:40,whT:0,annT:8,force:null,forceN:0,secA:'n',rIn:0,pend:null,trickEnd:-9,duck:0,sideW:0,bigW:0,big:null,onKick:null});
  rideH=0;board.visible=false;board.rotation.set(0,0,0);carpet.visible=false;aSign.visible=true;pivot.rotation.set(0,0,0);dog.d.visible=true;
  for(const b of pile){b.p.copy(b.home);b.v.set(0,0,0)}pileOn=false;drawBalls(pileMesh,pile);
  for(const b of trail){b.p.set(0,-20,0);b.v.set(0,0,0)}
  ann=null;$('ann').hidden=true;$('qte').hidden=true;bossOff();
  cine=null;for(const id of['offer','cq','ct'])$(id).hidden=true;document.body.classList.remove('cine');scene.add(pkg);manager.g.visible=cineRamp.visible=pkg.visible=false;boss.done=false;guard.g.visible=false;
- bossN=0;guard.g.rotation.set(0,0,0);guard.g.position.y=0;puddle.visible=false;zoomRing.visible=false;wave.visible=false;waveT=0;exitDoor.op=0;
- themeMap=new Map();themeCount=0;rowN=0;seenTheme.clear();bigKey=null;sideLast=0;Object.assign(drone,{on:false,done:false,dead:0});drone.g.visible=false;
+ guard.g.rotation.set(0,0,0);guard.g.position.y=0;puddle.visible=false;clearWrecks();scene.add(manager.g);manager.g.position.set(0,0,0);manager.g.rotation.set(0,0,0);manager.g.scale.setScalar(1);for(const k of pkgs)k.parent&&k.parent.remove(k);pkgs.length=0;mgrFury(0);mecha.kn=0;
+ themeMap=new Map();themeCount=0;rowN=0;seenTheme.clear();bigKey=null;sideLast=0;Object.assign(drone,{on:false,done:false});drone.g.visible=false;drone.g.rotation.set(0,0,0);drone.g.scale.setScalar(1);
  for(const c of chunks)c.k=-1;chunks.forEach(placeChunk);overShown=false;hud();
 }
 function start(){
@@ -895,20 +928,10 @@ function startGrind(s){
  if(!hopped)popup(s.n+'!',P.air.length?chain()+' +':'');snd(s.top?1100:900,.12,'square',.04,.5);ev('grind');if(s.top)ev('top');
 }
 const addMom=v=>{P.mom=Math.min(14,P.mom+v)};
-// the Bark meter: tricks, grinds and treats fill three charges. Q / Bark spends one, R / Zoom spends all three
-function addBark(v){const was=Math.floor(P.bark);P.bark=Math.min(3,P.bark+v);const now=Math.floor(P.bark);if(now<=was)return;snd(700+now*150,.12,'square',.04,1.5);
- if(now===3)popup('Zoomies ready!',coarse?'Swipe ↓':'Press R','',true);else if(!P.barkTold){P.barkTold=1;popup('Bark ready!',coarse?'Swipe ↓ to clear the way':'Press Q to clear the way','',true)}}
-const BLAST=new Set(['cans','melons','crate','tower','top','stack','cone','bball','pup','door']);
-function barkBlast(){if(state!=='surf'||P.bark<1||secAt(P.z)==='b')return;P.bark-=1;
- let n=0;for(const o of objs)if(!o.dead&&BLAST.has(o.kind)&&o.z<P.z+1&&o.z>P.z-30){knock(o);o.vel.z=-rand(8,16);o.vel.y=rand(8,13);n++}
- waveT=.5;wave.visible=true;shake=.5;P.guard+=8;snd(180,.35,'sawtooth',.12,.4);snd(120,.4,'square',.08,.5,.05);woof();
- popup('BARK BLAST!',n?n+(n>1?' things':' thing')+' cleared':'');
- if(boss.on&&boss.gap<32&&boss.gap>-4)bossHit('Bark blast!',false);if(drone.on&&drone.ph==='swoop'&&drone.gap<20)droneHit('Bark blast!')}
-function zoomies(){if(state!=='surf'||P.bark<3||P.zoom>0||secAt(P.z)==='b')return;P.bark=0;P.zoom=4.5;addMom(3);shake=.3;popup('ZOOMIES!','Smash everything');woof();[400,600,800,1000].forEach((f,i)=>snd(f,.1,'square',.05,1.4,i*.06))}
 function endGrind(vy){P.air.push({n:P.gs.n,pts:Math.round(P.gp)});P.gs=null;P.gcd=.45;launch(vy)}
 function grind(dt,steer){
  const s=P.gs,o=s.obj;
- P.x+=(s.x-P.x)*(1-Math.exp(-dt*20));P.vx=0;P.y=s.y-RIDE;P.gp+=dt*(160+P.S*4)*s.pts;P.gT+=dt;addMom(dt*2.6);addBark(dt*.04);
+ P.x+=(s.x-P.x)*(1-Math.exp(-dt*20));P.vx=0;P.y=s.y-RIDE;P.gp+=dt*(160+P.S*4)*s.pts;P.gT+=dt;addMom(dt*2.6);
  if((P.trailT-=dt)<=0){P.trailT=.07;snd(rand(150,260),.06,'sawtooth',.025,.7)}
  for(let i=0;i<3;i++)spark();
  if(o&&o.kind==='pipe'){pipeGrind(dt,steer,o,s);return}
@@ -945,7 +968,7 @@ function pipeHop(o,n){
  P.gs=null;P.gcd=0;qteEnd(); // each pipe pays out on the switch, so a long chain does not multiply into one huge landing
  const T=(Math.max(0,(o.z-o.len/2)-(n.z+n.len/2))+1.6)/P.S;
  launch(Math.max(2,(n.gy-o.gy+G/2*T*T)/T));P.hop={x0:P.x,x1:n.x,t:0,T};P.bal*=.7;P.balV*=.3;P.pipes++;
- P.combo=Math.min(9,P.combo+1);addMom(1);addBark(.15);const b=Math.round(P.gp)+150*P.combo;P.score+=b;popup('Switch!','+'+b+'  ×'+P.combo);snd(700,.12,'triangle',.06,1.6);
+ P.combo=Math.min(9,P.combo+1);addMom(1);const b=Math.round(P.gp)+150*P.combo;P.score+=b;popup('Switch!','+'+b+'  ×'+P.combo);snd(700,.12,'triangle',.06,1.6);
 }
 // trick keys double as the pipe-switch keys: J/Flip = left, K/Spin = straight, L/Back = right
 const action=k=>{if(!qteInput({flip:'L',spin:'U',back:'R'}[k]))trick(k)};
@@ -959,42 +982,42 @@ function land(){
  if(bail){P.combo=1;P.stun=.6;P.S*=.6;P.mom*=.5;P.air=[];shake=.35;popup('Bailed!','Finish the trick before you land','bad');snd(150,.3,'sawtooth',.08,.5);return}
  if(P.air.length){let pts=P.air.reduce((s,a)=>s+a.pts,0)*P.air.length*P.combo;if(perfect){pts=Math.round(pts*1.5);P.boost=Math.max(P.boost,1.3)}P.score+=pts;P.guard+=Math.min(15,pts/150);
   popup(perfect?'PERFECT! +'+pts:'+'+pts,(perfect?'Speed boost':pick(HYPE))+(P.combo>1?'  ×'+P.combo:''));P.combo=Math.min(9,P.combo+1);
-  const tr=P.air.filter(a=>a.tr);addMom(.4*P.air.length+tr.reduce((s,a)=>s+a.m,0));addBark(.05*P.air.length+tr.reduce((s,a)=>s+a.b,0));
+  const tr=P.air.filter(a=>a.tr);addMom(.4*P.air.length+tr.reduce((s,a)=>s+a.m,0));
   if(perfect)[880,1320,1760].forEach((f,i)=>snd(f,.1,'square',.05,1,i*.06));else[660,880,1320].forEach((f,i)=>snd(f,.09,'square',.045,1,i*.08));ev('land')}
  P.air=[];
 }
 
-/* ---------- flooded aisle: hop between the shelf tops; the floor is water ---------- */
+/* ---------- no-floor aisle: hop between the shelf tops ---------- */
 // a cross-aisle jump: up to 1.6 above the higher end, landing on the far shelf top exactly as the hop ends
 function crossTo(sd){if(P.hop)return;const x1=sd*GL[1].x,y0=P.y,tg=GL[1].y-RIDE,vy=Math.sqrt(2*G*(Math.max(tg,y0)+1.6-y0)),T=(vy+Math.sqrt(Math.max(0,vy*vy-2*G*(tg-y0))))/G;
- if(P.gs){const b=Math.round(P.gp+150)*P.combo;P.score+=b;popup('Aisle hop!','+'+b,'',true);P.gs=null;addBark(.1)}
- P.gcd=Math.min(.25,T*.5);P.trick=P.queue=null;P.pend=null;launch(vy);P.hop={x0:P.x,x1,t:0,T};snd(300,.16,'triangle',.07,2.2);emit(4)}
+ if(P.gs){const b=Math.round(P.gp+150)*P.combo;P.score+=b;popup('Aisle hop!','+'+b,'',true);P.gs=null;}
+ P.gcd=Math.min(.25,T*.5);P.trick=P.queue=null;P.pend=null;launch(vy);P.hop={x0:P.x,x1,t:0,T,out:1};snd(300,.16,'triangle',.07,2.2);emit(4)}
 const drone=(()=>{const g=new T.Group(),body=std(0xffd21f),dark=std(0x2a2a33),eye=std(0xff2e2e,{emissive:0x550000}),blade=new T.MeshBasicMaterial({color:0x9aa4ad,transparent:true,opacity:.55,side:T.DoubleSide});
  mk(new T.BoxGeometry(1.8,.55,1.4),body,0,0,0,g);mk(new T.BoxGeometry(1.2,.3,.9),dark,0,.42,0,g);
  const rot=[];for(const x of[-1,1])for(const z of[-1,1]){mk(new T.BoxGeometry(.7,.08,.1),dark,x*.9,.2,z*.7,g).rotation.y=x*z*.6;const r=new T.Mesh(new T.CircleGeometry(.5,16).rotateX(-Math.PI/2),blade);r.position.set(x*1.2,.32,z*.95);g.add(r);rot.push(r)}
  const ey=mk(new T.SphereGeometry(.22,12,10),eye,0,0,.72,g);mk(new T.BoxGeometry(.08,.5,.08),dark,0,-.5,0,g);mk(new T.BoxGeometry(.7,.1,.45),dark,0,-.78,0,g);
  const tg=tex(256,64,(c,w,h)=>{c.fillStyle='#1a1a1a';c.fillRect(0,0,w,h);c.fillStyle='#ffd21f';c.textAlign='center';c.font='40px '+IMP;c.fillText('STOCK-BOT 9000',w/2,46,w-16)});
  const dec=new T.Mesh(new T.PlaneGeometry(1.6,.4),new T.MeshBasicMaterial({map:tg}));dec.position.set(0,0,.71);dec.translateY(-.05);g.add(dec);ey.position.y=.12;
- g.visible=false;scene.add(g);return{g,rot,eye:ey,on:false,done:false,hp:3,gap:40,y:7.5,ph:'charge',pt:0,drop:0,dead:0}})();
+ g.visible=false;scene.add(g);return{g,rot,eye:ey,on:false,done:false,hp:3,gap:40,y:7.5,ph:'charge',pt:0,drop:0}})();
 function droneHud(){$('bossHp').textContent='■'.repeat(drone.hp)+'□'.repeat(3-drone.hp)}
-function droneHit(name){const D=drone;D.hp--;droneHud();shake=.6;const b=1500*P.combo;P.score+=b;addBark(.4);snd(160,.3,'square',.1,.5);snd(90,.4,'sawtooth',.08,.5,.05);
- if(!D.hp){D.on=false;D.done=true;D.dead=2;P.score+=5000;P.drones++;$('bossTag').hidden=true;popup('Stock-Bot down!','+'+(5000+b).toLocaleString());fanfare()}
+function droneHit(name){const D=drone;D.hp--;droneHud();shake=.6;const b=1500*P.combo;P.score+=b;snd(160,.3,'square',.1,.5);snd(90,.4,'sawtooth',.08,.5,.05);
+ if(!D.hp){D.on=false;D.done=true;P.score+=5000;P.bosses++;$('bossTag').hidden=true;popup('Stock-Bot down!','+'+(5000+b).toLocaleString());fanfare();
+  wreck(D.g,new T.Vector3(pick([-1,1])*1.6,-1.1,D.g.position.z-6),new T.Euler(.5,1.2,Math.PI*.9),1)} // spins down onto a pit beam and smokes
  else{popup(name,D.hp+' to go · +'+b);D.ph='charge';D.pt=rand(1.6,2);D.gap=Math.max(D.gap,6);D.y=8.5}}
 // it hangs ahead dropping boxes on the shelf tops, then swoops down the middle: jump across through it
 function droneUpdate(dt){const D=drone;
- if(D.dead>0){D.dead-=dt;D.g.position.y-=dt*7;D.g.rotation.z+=dt*6;D.g.position.z-=P.S*dt*.5;if(D.dead<=0)D.g.visible=false}
- if(secAt(P.z)!=='r'){if(D.on){D.on=false;D.g.visible=false;$('bossTag').hidden=true;popup('Stock-Bot got away…','','',true)}D.done=false;return}
- if(!D.on){if(D.done||secEdge(P.z,1)-P.z<DRONE_IN)return;
-  Object.assign(D,{on:true,hp:3,gap:45,y:8,ph:'charge',pt:1.8,drop:1,dead:0});D.g.visible=true;D.g.rotation.set(0,0,0);
+ if(secAt(P.z)!=='r'||D.done)return;
+ if(!D.on){if(lapOf(P.z)!==0||secEdge(P.z,1)-P.z<DRONE_IN)return;
+  Object.assign(D,{on:true,hp:3,gap:45,y:8,ph:'charge',pt:1.8,drop:1});D.g.visible=true;D.g.rotation.set(0,0,0);
   $('bossName').textContent='Stock-Bot';$('bossTag').hidden=false;droneHud();popup('Stock-Bot 9000!',coarse?'It drops boxes. When it swoops low, swipe across through it':'It drops boxes. When it swoops low, jump across through it');snd(70,1,'sawtooth',.12,.5);return}
  D.pt-=dt;
- if(D.ph==='charge'){D.gap+=(17-D.gap)*(1-Math.exp(-dt*1.5));D.y+=(8-D.y)*(1-Math.exp(-dt*3));
-  if((D.drop-=dt)<=0){D.drop=rand(.9,1.3);const sd=P.gs&&Math.random()<.6?P.gs.side||1:pick([-1,1]),o=add(Math.random()<.5?'stack':'top',sd*(HALF+.3),P.z-D.gap-2,TOP_Y-.03);if(o){o.dropY=3.5;o.grp.position.y+=3.5}snd(240,.15,'square',.04,.6)}
+ if(D.ph==='charge'){D.gap+=(22-D.gap)*(1-Math.exp(-dt*1.5));D.y+=(8-D.y)*(1-Math.exp(-dt*3));
+  if((D.drop-=dt)<=0){D.drop=rand(1.4,2);const sd=P.gs&&Math.random()<.6?P.gs.side||1:pick([-1,1]),o=add(Math.random()<.35?'stack':'top',sd*(HALF+.3),P.z-D.gap-2,TOP_Y-.03);if(o){o.dropY=3.5;o.grp.position.y+=3.5}snd(240,.15,'square',.04,.6)}
   if(D.pt<=0){D.ph='swoop';D.pt=3.2;popup('It swoops low!',coarse?'Swipe across through it':'Jump across through it','',true)}}
  else{D.gap-=10*dt;D.y+=(TOP_Y+1.3-D.y)*(1-Math.exp(-dt*5));if(D.pt<=0||D.gap<-6){D.ph='charge';D.pt=rand(1.6,2.1)}}
  D.g.position.set(Math.sin(t*1.3)*.5,D.y+Math.sin(t*5)*.15,P.z-D.gap);for(const r of D.rot)r.rotation.y+=dt*40;
  D.eye.material.emissive.setHex(D.ph==='swoop'&&(t*8|0)%2?0xff0000:0x550000);
- if(D.ph==='swoop'&&P.hop&&Math.abs(D.gap)<2.4&&Math.abs(P.x-D.g.position.x)<1.8&&Math.abs(P.y+RIDE+.6-D.y)<1.8)droneHit(pick(['Drone bonk!','Knocked it!','Air strike!']))}
+ if(D.ph==='swoop'&&P.hop&&Math.abs(D.gap)<3.2&&Math.abs(P.x-D.g.position.x)<2.8&&Math.abs(P.y+RIDE+.6-D.y)<2.2)droneHit(pick(['Drone bonk!','Knocked it!','Air strike!']))}
 
 /* ---------- big air: free rotation on both axes, grabs, land with the board flat ---------- */
 function bigLaunch(){launch(21);P.big={yaw:0,pitch:0,wy:0,wp:0,grabs:[],grab:null};P.trick=P.queue=null;P.pend=null;P.air=[];shake=.35;emit(16,2.2);carpet.visible=false;snd(200,.5,'sawtooth',.07,3);woof();
@@ -1013,28 +1036,29 @@ function bigLand(){const b=P.big;P.big=null;P.y=0;P.vy=0;P.grounded=true;P.squas
  const f=Math.round(Math.abs(b.pitch)/TAU),h=Math.round(Math.abs(b.yaw)/Math.PI),u=new Set(b.grabs).size,perfect=pe<.25&&ys<.25;
  const pts=Math.round((800+f*2000+h*900+u*600+b.grabs.length*150)*(perfect?1.5:1))*P.combo;P.score+=pts;
  popup((perfect?'PERFECT! ':'')+(ye>Math.PI/2?'Switch ':'')+(bigName(b,true)||'Straight air'),'+'+pts.toLocaleString()+(P.combo>1?'  ×'+P.combo:''));
- P.combo=Math.min(9,P.combo+1+Math.min(2,f));addMom(2+f*1.5+h*.5);addBark(.4+f*.4+h*.2);if(perfect)P.boost=1.6;
+ P.combo=Math.min(9,P.combo+1+Math.min(2,f));addMom(2+f*1.5+h*.5);if(perfect)P.boost=1.6;
  if(f+h>=3)fanfare();else[660,880,1320].forEach((x,i)=>snd(x,.09,'square',.045,1,i*.08));ev('land')}
-// staff corridor: duck under bars; in the air it slams you down first
-function duck(){if(state!=='surf'||secAt(P.z)!=='s')return;P.duck=.7;if(!P.grounded&&!P.gs)P.vy=Math.min(P.vy,-20);snd(220,.1,'triangle',.05,.6)}
+// ↓: in the air it drops you fast; in the staff corridor it also ducks under bars
+function duck(){if(state!=='surf')return;if(!P.grounded&&!P.gs&&!P.big&&!P.hop)P.vy=Math.min(P.vy,-20); // drop fast
+ if(secAt(P.z)==='s'){P.duck=.7;snd(220,.1,'triangle',.05,.6)}}
 function pendTrick(){const k=P.pend;P.pend=null;if(k)trick(k)}
-// one swipe direction, whatever is going on: pipe prompt, grab, corridor jump/duck, bark, or jump + trick
+// one swipe direction, whatever is going on: pipe prompt, grab, corridor jump/duck, drop, or jump + trick
 function act(d){
  if(P.qte){if(d!=='D')qteInput(d);return}
  if(P.big){bigGrab(d);return}
  if(secAt(P.z)==='s'){if(d==='U')jumpBuf=.15;else if(d==='D')duck();return}
  if(secAt(P.z)==='r'&&(d==='L'||d==='R')){const sd=d==='L'?-1:1;if((P.gs?P.gs.side:Math.sign(P.x))!==sd)crossTo(sd);return}
  if(secAt(P.z)==='r'&&d==='U'){jumpBuf=.15;return}
- if(d==='D'){P.bark>=3?zoomies():barkBlast();return}
+ if(d==='D'){duck();return}
  if(P.grounded||P.gs||P.onRamp){jumpBuf=.15;P.pend=SW[d]}else trick(SW[d])}
 
 /* ---------- getting hurt ---------- */
 function hurt(msg){if(P.tow)release(false,false);P.mom=0;P.lives--;P.invuln=1.8;P.S*=.45;P.combo=1;P.air=[];P.trick=P.queue=null;P.gs=null;P.guard-=12;shake=.7;
  snd(110,.45,'sawtooth',.12,.35);snd(70,.5,'square',.08,.5,.05);hud();
- const lost=P.streak>=10;P.streak=0;
- if(P.lives<=0)gameOver();else popup(msg,P.lives+(P.lives>1?' lives':' life')+' left'+(lost?' · streak lost':''),'bad')}
+ P.hitsT++;
+ if(P.lives<=0)gameOver();else popup(msg,P.lives+(P.lives>1?' lives':' life')+' left','bad')}
 function knock(o){o.dead=true;if(o.mk)for(const m of o.mk)m.visible=false;o.vel=new T.Vector3(rand(-3,3)+(o.x-P.x)*2,rand(6,10),-(P.S+rand(4,10)));o.spin=new T.Vector3(rand(-8,8),0,rand(-8,8))}
-function crash(o){if(P.zoom>0){smash(o,'Zoom smash!');return}if(P.invuln>0)return;knock(o);hurt(pick(['Oof!','Aisle crash!','Oops!','Bad dog!']))}
+function crash(o){if(P.invuln>0)return;knock(o);hurt(pick(['Oof!','Aisle crash!','Oops!','Bad dog!']))}
 function busted(){hurt('Busted by security!');P.guard=30}
 // fell into the basement: a forklift puts you back on the nearest pipe ahead
 function pitFall(){
@@ -1044,7 +1068,7 @@ function pitFall(){
  if(b){P.x=b.x;P.z=Math.min(P.z-3,b.z+b.len/2-1);startGrind(objSurf(b))}else{P.z=secEdge(P.z,-1)-2;P.x=0;P.y=0;P.vy=0;P.grounded=true}
  popup('Forklift rescue!',P.lives+(P.lives>1?' lives':' life')+' left','bad');
 }
-function collect(o){o.dead=true;o.grp.visible=false;P.treats++;P.streak++;if(P.streak===P.nextCine-10)popup('Treat streak!','10 more without a hit','',true);if(P.streak===P.nextCine){P.offerWait=1.6;popup('Special ready!','Watch for the manager');snd(523,.12,'square',.05,1);snd(659,.12,'square',.05,1,.1);snd(784,.12,'square',.05,1,.2);snd(1047,.3,'square',.05,1,.3)}P.score+=50;P.guard+=.15;addBark(.015);snd(1200,.07,'square',.04,1.6);ev('treat');
+function collect(o){o.dead=true;o.grp.visible=false;P.treats++;P.score+=50;P.guard+=.15;snd(1200,.07,'square',.04,1.6);ev('treat');
  if(P.treats%50===0&&P.lives<3){P.lives++;hud();popup('Extra life!','50 treats. Good boy.')}}
 
 /* ---------- aisle extras ---------- */
@@ -1071,25 +1095,27 @@ function startAnn(){const[txt,e,goal,T,avoid,force]=pick(ANNS);ann={txt,e,goal,T
 function annText(){$('annT').textContent=ann.txt+(ann.goal>1?` (${ann.n}/${ann.goal})`:'')}
 function ev(e){if(!ann||ann.e!==e)return;if(ann.avoid)return annDone(false);if(++ann.n>=ann.goal)annDone(true);else annText()}
 function annDone(ok){ann=null;$('ann').hidden=true;P.annT=rand(10,16);P.force=null;P.forceN=0;
- if(ok){P.score+=1500;P.guard+=15;addBark(1);popup('Challenge complete!','+1500');[880,1100,1320,1760].forEach((f,i)=>snd(f,.12,'square',.04,1,i*.09))}
+ if(ok){P.score+=1500;P.guard+=15;popup('Challenge complete!','+1500');[880,1100,1320,1760].forEach((f,i)=>snd(f,.12,'square',.04,1,i*.09))}
  else popup('Challenge failed','','bad')}
 
 /* ---------- boss fight ---------- */
 function bossHud(){$('bossHp').textContent='■'.repeat(boss.hp)+'□'.repeat(3-boss.hp)}
-function bossStart(){const b=boss.b=BOSSES[bossN++%BOSSES.length];
+function bossStart(){const b=boss.b=secAt(P.z)==='m'?MGR[P.mPhase]:BOSSES[clamp(lapOf(P.z),0,2)];
  Object.assign(boss,{on:true,hp:3,gap:45,ph:'charge',pt:2,drop:1,x:0,tx:0,sw:1.5});b.m.g.visible=true;b.m.g.scale.set(1,1,1);b.m.g.rotation.set(0,0,0);b.m.g.position.y=0;
+ if(b.mgr){(b.m.seatP||b.m.g).add(manager.g);manager.g.position.copy(b.m.seat);manager.g.rotation.set(0,0,0);manager.g.scale.setScalar(b.m.ms||1);manager.g.visible=true;manager.arms.forEach(a=>a.rotation.set(0,0,0));mgrFury(P.mPhase)}
  boss.rails=b.id==='scrubber'?[-1,1].map(s=>put(new T.Group(),{kind:'brail',x:s*3.4,z:P.z-45,len:6.2,hw:.2,hd:3,h:0,gy:1.93,cw:.8,gn:'Scrubber grind',gpts:1.6})):[];
- $('bossName').textContent=b.short+' '+bossN+'/3';$('bossTag').hidden=false;bossHud();popup(b.name,b.tip);snd(70,1,'sawtooth',.12,.5)}
-function bossOff(msg){boss.on=false;for(const b of BOSSES)b.m.g.visible=false;for(const r of boss.rails){r.dead=true;r.grp.position.z=1e9}boss.rails=[];
+ $('bossName').textContent=b.short;$('bossTag').hidden=false;bossHud();popup(b.name,b.tip);snd(70,1,'sawtooth',.12,.5)}
+function bossOff(msg){boss.on=false;for(const b of[...BOSSES,...MGR])b.m.g.visible=false;for(const r of boss.rails){r.dead=true;r.grp.position.z=1e9}boss.rails=[];
  if(P.gs&&P.gs.obj&&P.gs.obj.kind==='brail')endGrind(3);$('bossTag').hidden=true;if(msg)popup(msg)}
-function bossHit(name,bounce=true,pts=600){boss.hp--;bossHud();if(bounce){P.vy=12;P.grounded=false;P.onRamp=null;P.air.push({n:name,pts})}else P.score+=pts*P.combo;
- popup(name,boss.hp?boss.hp+' to go':'');shake=.6;addBark(.4);
+function bossHit(name,bounce=true,pts=600){const b=boss.b;boss.hp--;bossHud();if(bounce){P.vy=12;P.grounded=false;P.onRamp=null;P.air.push({n:name,pts})}else P.score+=pts*P.combo;
+ popup(name,boss.hp?boss.hp+' to go':'');shake=.6;
  snd(160,.3,'square',.1,.5);snd(90,.4,'sawtooth',.08,.5,.05);boss.ph='charge';boss.pt=rand(1.5,2);boss.gap=Math.max(boss.gap,5.5);
- if(!boss.hp)cineStart('fin')} // the last hit always gets a finisher
-function bossDefeat(bonus,label){P.score+=5000+bonus;P.guard+=30;addMom(4);P.bosses++;boss.done=true;const d=label||boss.b.down;bossOff();
+ if(!boss.hp)cineStart(b.mgr?'poo':'fin')} // the last hit always gets a finisher (the manager gets a parcel on his head)
+function bossDefeat(bonus,label){P.score+=5000+bonus;P.guard+=30;addMom(4);P.bosses++;boss.done=true;boss.on=false;const d=label||boss.b.down;wreckOf(boss.b);
+ for(const r of boss.rails){r.dead=true;r.grp.position.z=1e9}boss.rails=[];$('bossTag').hidden=true;
  popup(d,'+'+(5000+bonus).toLocaleString());[523,659,784,1047].forEach((f,i)=>snd(f,.2,'square',.05,1,i*.12))}
 function bossUpdate(dt){
- if(secAt(P.z)!=='x'){if(boss.on)bossOff('It got away…');boss.done=false;return}
+ const bs=secAt(P.z);if(bs!=='x'&&bs!=='m'){boss.done=false;return}
  if(!boss.on){if(!boss.done)bossStart();return}
  const b=boss.b,m=b.m,riding=P.gs&&P.gs.obj&&P.gs.obj.kind==='brail',fb=P.y+RIDE;
  // the bear bounces: it is only low enough to stomp while squashed on the floor
@@ -1103,13 +1129,13 @@ function bossUpdate(dt){
    if(boss.pt<=0){boss.ph='brake';boss.pt=5;popup(b.brake,b.bounce?'Stomp its head!':'Jump into it!')}}
   else{boss.gap-=11*dt;if(boss.pt<=0||boss.gap<-7){boss.ph='charge';boss.pt=rand(1.5,2.2)}}}
  const bz=P.z-boss.gap;m.g.position.set(boss.x,by,bz);for(const r of boss.rails){r.z=bz;r.grp.position.z=bz}
- for(const s of m.spin)s.rotation.x+=dt*14;
+ for(const s of m.spin)s.rotation.x+=dt*14;if(b.anim)b.anim(dt);
+ if(b.mgr&&boss.ph==='charge'){manager.arms[0].rotation.x=-1.6+Math.sin(t*9)*1.1;manager.arms[1].rotation.x=-.5}
  const fl=(t*6|0)%2;if(m.beacon)m.beacon.material.emissive.setHex(fl?0xff5500:0);if(m.bumper)m.bumper.material.emissive.setHex(boss.ph==='brake'&&fl?0xaa0000:0);
  if(!riding&&cx&&boss.gap<4.4&&boss.gap>-3.6&&fb<top+.4&&fb+1.8>by){
   const tricky=!!(P.trick||P.air.some(a=>a.tr)); // tricks hit harder
   if(fb>top-.5&&P.vy<0)bossHit(tricky?'Trick slam!':'Stomp!',true,tricky?1500:600);
   else if(!P.grounded){if(b.bounce){P.vy=9;popup('Boing!','Hit the head, not the belly','',true);snd(300,.2,'sine',.06,2)}else bossHit(tricky?'Trick bash!':'Bumper bash!',true,tricky?1500:600)}
-  else if(P.zoom>0)bossHit('Zoom bash!');
   else if(P.invuln<=0){hurt(b.hurt);boss.gap=14;boss.ph='charge';boss.pt=4}}
 }
 
@@ -1121,12 +1147,12 @@ const MZ=24,RZ=14; // manager and ramp distance ahead of where the cutscene star
 const puddleTex=tex(128,128,(g,w)=>{for(let y=0;y<w;y+=16)for(let x=0;x<w;x+=16){if((x+8-64)**2+(y+8-64)**2>3400)continue;g.fillStyle=pick(['#e8d23a','#f4e45c','#d8c020','#fff27a']);g.fillRect(x,y,16,16)}
  g.fillStyle='#000';g.fillRect(6,50,w-12,28);g.fillStyle='#fff';g.font='bold 19px Arial,sans-serif';g.textAlign='center';g.fillText('CENSORED',w/2,71,w-20)});
 const puddle=new T.Mesh(new T.PlaneGeometry(2.4,2.4).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:puddleTex,transparent:true,depthWrite:false}));puddle.position.y=.03;puddle.visible=false;scene.add(puddle);
-function offerUp(k){P.offer=k==='guard'?4:6;P.offerK=k;if(k==='guard')P.guardCD=30;
- $('offerT').textContent=k==='guard'?'Security on your tail!':'Manager spotted!';$('offerA').textContent=k==='guard'?'Prank him':'Disrespect';$('offer').hidden=false;
+function offerUp(k){P.offer=4;P.offerK=k;P.guardCD=30;
+ $('offerT').textContent='Security on your tail!';$('offerA').textContent='Prank him';$('offer').hidden=false;
  if(ann){ann=null;$('ann').hidden=true;P.annT=12}snd(660,.15,'square',.05,1);snd(990,.2,'square',.05,1,.15)}
 function takeOffer(){const k=P.offerK;P.offer=0;$('offer').hidden=true;if(state==='surf'&&k)cineStart(k)}
 function cineStart(kind){
- state='cine';if(P.tow)release(false,false);P.gs=null;P.trick=P.queue=null;P.onRamp=null;P.hop=null;P.zoom=0;P.air=[];qteEnd();P.offer=0;$('offer').hidden=true;
+ state='cine';if(P.tow)release(false,false);P.gs=null;P.trick=P.queue=null;P.onRamp=null;P.hop=null;P.air=[];qteEnd();P.offer=0;$('offer').hidden=true;
  if(ann){ann=null;$('ann').hidden=true;P.annT=12}
  cine={kind,z0:P.z,t:0,st:'',ts:1,q:null,ok:0,n:0,pts:0,asked:{},cut:1};
  const tc=CS[kind].start(cine);$('ctB').textContent=tc[0];$('ctS').textContent=tc[1];$('ct').hidden=false;document.body.classList.add('cine');
@@ -1153,48 +1179,54 @@ function cineEnd(msg){const c=cine,flaw=c.n>=CS[c.kind].full&&c.ok===c.n,pts=c.p
 const fanfare=()=>[523,659,784,1047,1319].forEach((f,i)=>snd(f,.18,'square',.05,1,i*.1));
 const CS={};
 
-/* the manager: ramp, launch, a CENSORED drop on his head, faceplant */
-CS.manager={full:4,
- start(c){const z0=c.z0;
-  for(const o of objs)if(o.z<z0+6&&o.z>z0-MZ-14){o.dead=true;o.grp.position.z=1e9} // clear the stage
+/* after each manager round: ramp, launch, a CENSORED parcel on his head, and he gets angrier. After round 3 the mecha goes down and he faceplants */
+const hv=new T.Vector3();
+CS.poo={full:4,
+ start(c){const z0=c.z0,b=boss.b,m=b.m;c.b=b;c.last=P.mPhase>=2;
+  for(const o of objs)if(o.z<z0+6&&o.z>z0-MZ-14&&o.kind!=='treat'){o.dead=true;o.grp.position.z=1e9} // clear the stage
   cineRamp.position.set(0,0,z0-RZ);cineRamp.visible=true;
-  Object.assign(manager.g.position,{x:0,y:0,z:z0-MZ});manager.g.rotation.set(0,0,0);manager.arms.forEach(a=>a.rotation.set(0,0,0));manager.g.visible=true;
-  P.y=0;P.vy=0;P.grounded=true;Object.assign(c,{launch:0,aim:0,stick:0,plop:0,pv:null});
+  m.g.position.set(0,0,z0-MZ);m.g.rotation.set(0,0,0);if(m.hip){m.kn=0;m.hip.position.y=2.6;m.legs.forEach(l=>l.rotation.x=0)}
+  m.g.updateMatrixWorld(true);manager.head.getWorldPosition(hv);c.hy=hv.y;
+  P.x=clamp(P.x,-1.5,1.5);P.y=0;P.vy=0;P.grounded=true;Object.assign(c,{launch:0,aim:0,stick:0,plop:0,pv:null,thud:0,out:0});
   cineGo('intro');snd(110,.6,'sawtooth',.08,.5);snd(82,.8,'sawtooth',.08,.5,.3);
-  return['The Manager','Employee of the month, 1987. Hates dogs.']},
- update(c,dt){const rz=c.z0-RZ,mz=c.z0-MZ;
- const arm=manager.arms;
- if(!c.plop){arm[1].rotation.x=-.4+Math.sin(t*3)*.08;arm[0].rotation.x=Math.sin(t*6)*.1}
- if(c.st==='intro'){P.S=0;if(c.t>2)cineGo('approach')}
- else if(c.st==='approach'){P.S=16;P.z-=16*dt;P.x+=(0-P.x)*(1-Math.exp(-dt*5));
-  if(!c.asked.l&&P.z<rz+7)cineAsk('l','Launch',1000,()=>c.launch=1,()=>cineGo('chicken'));
-  if(P.z<=rz+2.5&&!c.q)c.launch?cineGo('ramp'):cineGo('chicken')}
- else if(c.st==='ramp'){P.z-=16*dt;P.y=RH*clamp((rz+2.5-P.z)/RL,0,1);if(P.z<=rz-2.5){P.vy=13.5;P.grounded=false;emit(8,1.5);snd(300,.3,'triangle',.07,2.5);cineGo('flight')}}
- else if(c.st==='flight'){P.z-=14*dt;P.vy-=G*dt;P.y+=P.vy*dt;
-  if(!c.asked.a&&!c.q&&P.z<mz+6)cineAsk('a','Aim',1500,()=>{c.aim=1},()=>{});
-  if(c.aim&&!c.asked.r&&!c.q&&P.z<mz+1.4)cineAsk('r','Release',5000,()=>{c.pv={y:P.y+RIDE+.6,vy:0,x:P.x,z:P.z+.5};pkg.visible=true;pkg.scale.set(1,1,1);pkg.rotation.set(0,0,0);snd(500,.2,'sine',.05,.3)},()=>popup('Held it in…','','bad'));
-  if(!c.asked.s&&!c.q&&P.vy<0&&P.y<2.6&&P.z<mz)cineAsk('s','Stick it',1500,()=>{c.stick=1},()=>{});
-  if(P.y<=0&&P.vy<0){P.y=0;P.vy=0;P.grounded=true;P.squash=1;emit(8,1.5);if(c.q)cineAnswer(null);if(!c.stick){shake=.5;popup('Sloppy landing!','','bad')}cineGo('react')}}
- else if(c.st==='chicken'){P.S=Math.max(0,P.S-24*dt);P.z-=P.S*dt;if(c.t>1.3)cineEnd('Chickened out!')}
- else if(c.st==='react'){P.S=Math.max(0,P.S-10*dt);P.z-=P.S*dt;if(c.t>(c.plop?3.3:2.4))cineEnd()}
- // the censored drop homes in on the manager's head
- if(c.pv){const v=c.pv,hy=manager.g.position.y+2.18;v.vy-=G*dt;v.y+=v.vy*dt;v.x+=(0-v.x)*(1-Math.exp(-dt*8));v.z+=(mz-v.z)*(1-Math.exp(-dt*8));pkg.position.set(v.x,v.y,v.z);pkg.rotation.x+=dt*6;
-  if(v.y<=hy){c.pv=null;c.plop=1;manager.head.add(pkg);pkg.position.set(0,.3,0);pkg.rotation.set(0,.3,0);pkg.scale.set(1.15,.55,1.15);shake=.4;
-   popup('DISRESPECT!','Right on the comb-over');snd(120,.25,'sine',.12,.4);snd(60,.3,'square',.06,.5,.05);snd(260,.4,'sawtooth',.07,.7,.25)}}
- if(c.plop){const ft=c.st==='react'?c.t-.8:-1;
-  if(ft<0){arm[0].rotation.x=-2.7+Math.sin(t*14)*.25;arm[1].rotation.x=-2.7+Math.cos(t*14)*.25;manager.g.rotation.z=Math.sin(t*28)*.05}
-  else{manager.g.rotation.z=0;manager.g.rotation.x=Math.min(1.5,ft*ft*9);arm[0].rotation.x=arm[1].rotation.x=-2.9;
-   if(!c.thud&&manager.g.rotation.x>=1.5){c.thud=1;shake=.6;P.floored++;popup('FACEPLANT!','The manager hit the floor');snd(70,.35,'square',.12,.5);snd(40,.5,'sine',.12,.6,.05)}}}
- },
- cam(c){const mz=c.z0-MZ;let p,l;
- if(c.st==='intro'){p=[1.5,1.4,mz+3.3-c.t*.35];l=[0,1.9,mz]}
- else if(c.st==='flight'){const m=(P.z+mz)/2;p=[4.4,3.4,m+6.5];l=[0,3.1,m-.5]}
- else if(c.st==='react'){p=[2.6,2.1,mz+4.4];l=[0,1.2-Math.min(.4,Math.max(0,c.t-.8)),mz+.6]}
- else{p=[P.x+2,1.5,P.z+5];l=[0,1.6,P.z-8]}
+  return c.last?['Mecha-Manager','Smoking. Sparking. Seething.']:[P.mPhase?'The Manager':'The Manager',P.mPhase?'Absolutely livid':'Out of breath and out of luck']},
+ update(c,dt){const rz=c.z0-RZ,mz=c.z0-MZ,arm=manager.arms,m=c.b.m;
+  if(!c.plop){arm[1].rotation.x=-.4+Math.sin(t*3)*.08;arm[0].rotation.x=Math.sin(t*6)*.1}
+  if(c.st==='intro'){P.S=0;if(c.t>2)cineGo('approach')}
+  else if(c.st==='approach'){P.S=16;P.z-=16*dt;P.x+=(0-P.x)*(1-Math.exp(-dt*5));
+   if(!c.asked.l&&P.z<rz+7)cineAsk('l','Launch',1000,()=>c.launch=1,()=>cineGo('chicken'));
+   if(P.z<=rz+2.5&&!c.q)c.launch?cineGo('ramp'):cineGo('chicken')}
+  else if(c.st==='ramp'){P.z-=16*dt;P.y=RH*clamp((rz+2.5-P.z)/RL,0,1);if(P.z<=rz-2.5){P.vy=Math.max(13.5,Math.sqrt(2*G*(c.hy+1.2-RH)));P.grounded=false;emit(8,1.5);snd(300,.3,'triangle',.07,2.5);cineGo('flight')}}
+  else if(c.st==='flight'){P.z-=14*dt;P.vy-=G*dt;P.y+=P.vy*dt;
+   if(!c.asked.a&&!c.q&&P.z<mz+6)cineAsk('a','Aim',1500,()=>{c.aim=1},()=>{});
+   if(c.aim&&!c.asked.r&&!c.q&&P.z<mz+1.4)cineAsk('r','Release',5000,()=>{c.pv={y:P.y+RIDE+.6,vy:0,x:P.x,z:P.z+.5};pkg.visible=true;pkg.scale.set(1,1,1);pkg.rotation.set(0,0,0);snd(500,.2,'sine',.05,.3)},()=>popup('Held it in…','','bad'));
+   if(!c.asked.s&&!c.q&&P.vy<0&&P.y<2.6&&P.z<mz)cineAsk('s','Stick it',1500,()=>{c.stick=1},()=>{});
+   if(P.y<=0&&P.vy<0){P.y=0;P.vy=0;P.grounded=true;P.squash=1;emit(8,1.5);if(c.q)cineAnswer(null);if(!c.stick){shake=.5;popup('Sloppy landing!','','bad')}cineGo('react')}}
+  else if(c.st==='chicken'){P.S=Math.max(0,P.S-24*dt);P.z-=P.S*dt;if(c.t>1.3)cineEnd('Chickened out!')}
+  else if(c.st==='react'){P.S=Math.max(0,P.S-10*dt);P.z-=P.S*dt;if(c.t>(c.last?4.2:c.plop?2.8:2.2))cineEnd()}
+  // the parcel homes in on his head and stays there (one more per round)
+  if(c.pv){const v=c.pv;manager.head.getWorldPosition(hv);v.vy-=G*dt;v.y+=v.vy*dt;v.x+=(hv.x-v.x)*(1-Math.exp(-dt*8));v.z+=(hv.z-v.z)*(1-Math.exp(-dt*8));pkg.position.set(v.x,v.y,v.z);pkg.rotation.x+=dt*6;
+   if(v.y<=hv.y+.2){c.pv=null;c.plop=1;pkg.visible=false;const k=pkg.clone();k.visible=true;manager.head.add(k);k.position.set(0,.3+pkgs.length*.2,0);k.rotation.set(0,.3+pkgs.length,0);k.scale.set(1.15,.55,1.15);pkgs.push(k);shake=.4;mgrFury(P.mPhase+1);
+    popup(c.last?'DIRECT HIT!':'RIGHT ON THE HEAD!',c.last?'':'He is getting furious…');snd(120,.25,'sine',.12,.4);snd(60,.3,'square',.06,.5,.05);snd(260,.4,'sawtooth',.07,.7,.25)}}
+  // reaction: arms flail; in the last round the mecha keels over, throws him out, and he faceplants
+  const ft=c.st==='react'?c.t-(c.last?1.2:.4):-1;
+  if(c.plop&&(!c.last||ft<0)){arm[0].rotation.x=-2.7+Math.sin(t*14)*.25;arm[1].rotation.x=-2.7+Math.cos(t*14)*.25;manager.g.rotation.z=Math.sin(t*28)*.05}
+  if(c.last&&c.st==='react'){const k=Math.min(1,c.t/1.2);m.g.rotation.x=-k*.35;m.hip.position.y=2.6-k*1.2;m.visor.material.emissive.setHex((t*14|0)%2?0xff0000:0);
+   if(ft>=0){if(!c.out){c.out=1;scene.attach(manager.g);c.mp=manager.g.position.clone();snd(400,.3,'square',.06,.4)}
+    const e=Math.min(1,ft/.7);manager.g.position.set(c.mp.x*(1-e),c.mp.y*(1-e)+Math.sin(e*Math.PI)*1.5,c.mp.z+e*3.5);manager.g.scale.setScalar(.75+e*.25);
+    manager.g.rotation.z=0;manager.g.rotation.x=Math.min(1.5,Math.max(0,ft-.5)**2*9);arm[0].rotation.x=arm[1].rotation.x=-2.9;
+    if(!c.thud&&manager.g.rotation.x>=1.5){c.thud=1;shake=.7;popup('FACEPLANT!','The Manager is done');snd(70,.35,'square',.12,.5);snd(40,.5,'sine',.12,.6,.05)}}}},
+ cam(c){const mz=c.z0-MZ,hy=c.hy;let p,l;
+  if(c.st==='intro'){p=[1.5,hy-.5,mz+3.6-c.t*.35];l=[0,hy,mz]}
+  else if(c.st==='flight'){const mm=(P.z+mz)/2;p=[4.2,hy*.55+1.6,mm+7];l=[0,hy*.75,mm-.5]}
+  else if(c.st==='react'&&c.last){p=[3.2,2.4,mz+8];l=[0,1.4,mz+2]}
+  else if(c.st==='react'){p=[2.6,hy-.3,mz+4.6];l=[0,hy-.9,mz+.6]}
+  else{p=[P.x+2,1.5,P.z+5];l=[0,1.6,P.z-8]}
   return[p,l,c.st==='flight'?62:48]},
- end(c,pts,flaw,msg){P.score+=pts;
-  if(msg)popup(msg,pts?'+'+pts:'','bad');else popup(flaw?'Flawless disrespect!':c.plop?'Disrespect!':'Missed the manager',pts?'+'+pts.toLocaleString():'',c.plop?'':'bad');
-  if(flaw)fanfare();cineRamp.visible=false;manager.g.visible=false;scene.add(pkg);pkg.visible=false;P.streak=0;P.nextCine=40}};
+ end(c,pts,flaw,msg){P.score+=pts;cineRamp.visible=false;pkg.visible=false;
+  if(c.last){P.score+=20000;P.bosses++;boss.on=false;boss.done=true;$('bossTag').hidden=true;popup('MANAGER DEFEATED!','+'+(20000+pts).toLocaleString());fanfare();win();return}
+  popup(msg||(c.plop?(flaw?'Flawless!':'Round '+(P.mPhase+1)+' to you!'):'Missed his head'),(pts?'+'+pts.toLocaleString()+' · ':'')+'Here he comes again…',c.plop?'':'bad');
+  wreckOf(c.b);P.mPhase++;boss.on=false;boss.done=false}}; // the next round starts right away
 
 /* security: brake, turn around, mark the floor, hop the scooter as it spins out */
 CS.guard={full:3,
@@ -1267,19 +1299,19 @@ CS.fin={full:3,
 
 // treats are banked for the shop at the end of every run, with a bonus for making it out and for each boss
 function bankRun(won){const b=P.treats+(won?100:0)+P.bosses*25;SAVE.wallet+=b;best=Math.max(best,Math.floor(P.score));persist();return b}
-function gameOver(){state='over';P.timer=0;P.trick=null;P.zoom=0;ann=null;$('ann').hidden=true;qteEnd();P.offer=0;$('offer').hidden=true;popup('Wipeout!','','bad');snd(400,.8,'sawtooth',.08,.25,.1);P.bank=bankRun(false)}
-function win(){state='win';P.timer=0;P.trick=P.queue=null;P.gs=null;P.zoom=0;qteEnd();ann=null;$('ann').hidden=true;P.offer=0;$('offer').hidden=true;
- P.bank=bankRun(true);popup(P.bosses===3?'Store cleared!':'You made it out!','Into the sunset');
+function gameOver(){state='over';P.timer=0;P.trick=null;ann=null;$('ann').hidden=true;qteEnd();P.offer=0;$('offer').hidden=true;popup('Wipeout!','','bad');snd(400,.8,'sawtooth',.08,.25,.1);P.bank=bankRun(false)}
+function win(){state='win';P.timer=0;P.trick=P.queue=null;P.gs=null;qteEnd();ann=null;$('ann').hidden=true;P.offer=0;$('offer').hidden=true;
+ P.bank=bankRun(true);
  for(const b of trail){b.p.set(P.x+rand(-2,2),rand(.5,1.5),P.z-rand(2,6));b.v.set(rand(-6,6),rand(8,16),rand(-6,2))}
  [523,659,784,1047,1319,1568].forEach((f,i)=>snd(f,.2,'square',.05,1,i*.1))}
 function showOver(){overShown=true;const won=state==='win';
- $('overT').textContent=won?(P.bosses===3?'Store cleared!':'You escaped!'):`Clean-up on Aisle ${aisleNo()}!`;
- $('overL').textContent=won?'Out the front door and into the sunset. Good dog.':'The store manager would like a word.';
+ $('overT').textContent=won?'Manager defeated!':`Clean-up on Aisle ${aisleNo()}!`;
+ $('overL').textContent=won?'The store is yours. Good dog.':'The store manager would like a word.';
  // grade: one step per goal met (C to S)
- const checks=[['Made it out',won],['All 3 bosses',P.bosses===3],['50,000 points',P.score>=50000],['Floored the manager',P.floored>0]],r=checks.filter(c=>c[1]).length;
+ const checks=[['Beat the Manager',won],['All 5 bosses',P.bosses>=5],['300,000 points',P.score>=300000],['Under 8 hits',P.hitsT<8]],r=checks.filter(c=>c[1]).length;
  $('oG').hidden=!won;$('oG').textContent='CBAS'[Math.max(0,r-1)];$('oChecks').hidden=!won;
  $('oChecks').innerHTML=checks.map(c=>`<span class="${c[1]?'':'no'}">${c[1]?'✓':'✗'} ${c[0]}</span>`).join('');
- $('oS').textContent=Math.floor(P.score).toLocaleString();$('oT').textContent=P.treats;$('oBo').textContent=P.bosses+'/3';$('oM').textContent=P.floored;
+ $('oS').textContent=Math.floor(P.score).toLocaleString();$('oT').textContent=P.treats;$('oBo').textContent=P.bosses+'/5';$('oM').textContent=P.hitsT;
  $('oBank').textContent=`+${P.bank} treats banked · ${SAVE.wallet} to spend in the shop`;
  $('oB').textContent='Best: '+best.toLocaleString();$('over').hidden=false}
 
@@ -1290,24 +1322,22 @@ function surf(dt){
  // the corridor camera swings side-on once you are 16 in, and back 16 before the end; big air pulls the camera out
  P.sideW+=((side&&secAt(P.z+16)==='s'&&secAt(P.z-16)==='s'?1:0)-P.sideW)*(1-Math.exp(-dt*3));
  P.bigW+=((P.big?1:0)-P.bigW)*(1-Math.exp(-dt*(P.big?4:2)));P.duck=Math.max(0,P.duck-dt);
- if(ann&&'sgxr'.includes(sec)){ann=null;$('ann').hidden=true;P.annT=10} // these sections have their own thing going on
+ if(ann&&'sgxrm'.includes(sec)){ann=null;$('ann').hidden=true;P.annT=10} // these sections have their own thing going on
  P.boost-=dt;P.wob=Math.max(0,P.wob-dt*1.5);
- const fast=P.boost>0||P.tow||P.zoom>0||sec==='b';
+ const fast=P.boost>0||P.tow||sec==='b';
  // speed eases in: about 20 after 1000 m, 26 after 3000, never above 30
  // momentum: grinds, clean landings, pipe switches and cart launches add speed that stays until you crash or bail; it fades slowly on plain floor
  if(P.grounded&&!P.onRamp&&!P.gs&&!P.tow&&sec!=='b')P.mom=Math.max(0,P.mom-dt*.35);
- let tgt=Math.min(46,Math.min(42,17+15*(1-Math.exp(-P.dist/2200))+P.mom)+(P.boost>0?10:0)+(P.tow?12:0)+(P.zoom>0?12:0)+(ice?3:0));
+ let tgt=Math.min(46,Math.min(42,17+15*(1-Math.exp(-P.dist/2200))+P.mom)+(P.boost>0?10:0)+(P.tow?12:0)+(ice?3:0));
  if(sec==='b')tgt=Math.min(tgt,18+Math.min(4,P.dist/1500)); // basement runs slower so the prompts stay readable
- if(side)tgt=Math.min(tgt,22);if(sec==='g')tgt=24;if(sec==='x')tgt=Math.min(tgt,24);if(sec==='r')tgt=Math.min(tgt,18);            // the kicker needs a known speed for the landing pad
+ if(side)tgt=Math.min(tgt,22);if(sec==='g')tgt=24;if(sec==='x'||sec==='m')tgt=Math.min(tgt,24);if(sec==='r')tgt=Math.min(tgt,18);            // the kicker needs a known speed for the landing pad
  P.S+=(tgt-P.S)*(1-Math.exp(-dt*(fast?2.5:1.4)));
  P.stun-=dt;P.invuln-=dt;jumpBuf-=dt;P.gcd-=dt;if(jumpBuf<=0)P.pend=null;
- if(P.zoom>0){P.zoom-=dt;P.score+=dt*60;if(P.zoom<=0)popup('Zoomies over','','',true)}
- if(P.hop){const h=P.hop;h.t+=dt;P.x=h.x0+(h.x1-h.x0)*ease(Math.min(1,h.t/h.T));P.vx=0;if(h.t>h.T+.4)P.hop=null} // never stuck in a hop that missed its catch
+ if(P.hop){const h=P.hop,q=Math.min(1,(h.t+=dt)/h.T);P.x=h.x0+(h.x1-h.x0)*(h.out?1-(1-q)**2:ease(q)); /* cross-aisle jumps leave the shelf at once */ P.vx=0;if(h.t>h.T+.4)P.hop=null} // never stuck in a hop that missed its catch
  else if(!P.gs){const lat=side||P.big||P.onKick||sec==='r'?0:steer;if(side)P.x*=Math.exp(-dt*6);if(P.onKick)P.x*=Math.exp(-dt*3);
   P.vx+=(lat*(8+P.S*.22)*(ice?1.25:1)-P.vx)*(1-Math.exp(-dt*(ice&&P.grounded?1.6:7)));P.x+=P.vx*dt;
   const lim=HALF-1,s=Math.sign(P.x);if(Math.abs(P.x)>lim&&sec!=='r'){P.x=s*Math.max(lim,Math.abs(P.x)-dt*8);if(P.vx*s>0)P.vx*=-.3}}
  P.z-=P.S*dt;P.dist+=P.S*dt;P.score+=P.S*dt*.4;
- if(P.z<EXIT_Z-10){win();return}
  // first time in a themed aisle: name it and give the one-line tip
  const ck=Math.round(-P.z/CH);if(ck!==P.ck){P.ck=ck;const th=ck>=3&&secOf(ck)==='n'?themeOf(ck):null;if(th&&th!=='classic'&&!seenTheme.has(th)){seenTheme.add(th);popup(THEMES[th].n,THEMES[th].tip)}}
  const ah=secAt(P.z-30);if(ah!==P.secA){P.secA=ah;const m=SECMSG[ah];if(m){popup(m[0],m[1]);if(ah==='b'){shake=.6;snd(55,1.2,'sawtooth',.12,.5)}}}
@@ -1322,8 +1352,8 @@ function surf(dt){
   if(s)startGrind(s);
   else if(P.y<=0&&P.y>-1&&P.vy<0&&floorAt(P.z))P.big?bigLand():land();
   else if(P.y<-6){pitFall();if(state!=='surf')return}}
- // flooded: the floor is water. You climb up for free on the way in; falling in later costs a life
- if(sec==='r'){if(!P.gs&&!P.hop&&P.grounded&&!P.onRamp){if(P.rIn&&P.invuln<=0){hurt('Splash!');if(state!=='surf')return}P.rIn=1;crossTo(P.x>=0?1:-1)}}else P.rIn=0;
+ // no floor: you climb up for free on the way in; falling in later costs a life
+ if(sec==='r'){if(!P.gs&&!P.hop&&(P.grounded||P.y<-.4)){if(P.rIn&&P.invuln<=0){hurt('Into the pit!');if(state!=='surf')return}P.rIn=1;P.grounded=false;crossTo(P.x>=0?1:-1)}}else P.rIn=0;
  if(P.tow&&!P.grounded)release(false,false);
  if(P.trick&&(P.trick.t+=dt)>=P.trick.d){const k=P.trick.k;P.air.push(TR[k]);popup(chain(),'','',true);P.trick=null;P.trickEnd=t;if(k==='back')ev('back');const q=P.queue;P.queue=null;if(q)trick(q)}
  if(P.grounded&&!P.onRamp&&(P.trailT-=dt)<=0){emit(1);P.trailT=.06}
@@ -1339,11 +1369,10 @@ function surf(dt){
    case 'tow':if(!P.tow&&!P.gs&&P.y<1.2&&dx<1.1&&dz<1.7)grab(o);continue;
    case 'pup':if(dx<1.1&&dz<1.4)pupHit(o,fb);continue;
    case 'deco':continue;
-   case 'bar':if(dz<o.hd+.6){if(P.zoom>0){smash(o,'Zoom smash!');continue}const top=fb+(P.duck>0?.85:1.8);if(top>o.y0&&fb<o.y0+.9){crash(o);if(state!=='surf')return}}continue;
+   case 'bar':if(dz<o.hd+.6){const top=fb+(P.duck>0?.85:1.8);if(top>o.y0&&fb<o.y0+.9){crash(o);if(state!=='surf')return}}continue;
    case 'kicker':if(!P.onKick&&!P.big&&P.z<o.z+o.hd&&P.z>o.z-o.hd+1){const q=(o.z+o.hd-P.z)/(2*o.hd);if(P.y<o.H*q*q+1.5){P.onKick=o;P.onRamp=null;P.trick=P.queue=null;P.air=[]}}continue;
   }
   if(P.tow&&o.kind!=='ramp'&&o.kind!=='belt'&&Math.abs(o.x-P.tow.x)<o.hw+.7&&Math.abs(o.z-P.tow.z)<o.hd+1.1){smash(o);continue}
-  if(P.zoom>0&&BLAST.has(o.kind)&&dx<o.hw+.9&&dz<o.hd+1.3){smash(o,'Zoom smash!');continue}
   if(dx>o.hw+.6||dz>o.hd+.95)continue;
   if(o.kind==='top'||o.kind==='stack'){if(fb<o.y+o.h-.1&&fb+1.8>o.y+.2){crash(o);if(state!=='surf')return}continue}
   if(o.kind==='ramp'){if(P.onRamp!==o&&P.vy<=.1){const ry=RH*clamp((o.z+o.hd-P.z)/(2*o.hd),0,1);if(P.y<=ry+.4){if(!P.grounded)land();P.onRamp=o;P.grounded=true}}continue}
@@ -1354,20 +1383,20 @@ function surf(dt){
   if(P.y<o.h-.15){crash(o);if(state!=='surf')return}
  }
  bossUpdate(dt);if(state!=='surf')return;droneUpdate(dt);
- const gz=!'bxesgr'.includes(sec);
- if(gz){P.guard=Math.min(60,P.guard-dt*(.85+Math.min(P.dist/3500,.8))+(P.gs?dt*1.5:0)+(P.zoom>0?dt*4:0));
+ if(((boss.on&&sec==='x')||(drone.on&&sec==='r'))&&secAt(P.z-70)!==sec)rebase(3*CH);
+ const gz=!'bxsgrm'.includes(sec);
+ if(gz){P.guard=Math.min(60,P.guard-dt*(.85+Math.min(P.dist/3500,.8))+(P.gs?dt*1.5:0));
   if(P.guard<=0){busted();if(state!=='surf')return}
   else if(P.guard<10&&(P.whT-=dt)<=0){P.whT=1.1;snd(2600,.18,'sine',.04,1.15)}}
  guard.g.visible=gz&&P.guard<16;
  if(ann){ann.T-=dt;$('annFill').style.width=Math.max(0,ann.T/ann.T0*100)+'%';if(ann.T<=0)annDone(!!ann.avoid)}
  // one thing at a time: no announcement while the manager offer is up, security is close or the boss is out
  else if((P.annT-=dt)<=0&&'nfc'.includes(secAt(P.z-60))&&!P.offer&&!boss.on)startAnn();
- while(nextZ>P.z-130){const s=secAt(nextZ);row(nextZ);nextZ-=s==='b'?30:s==='c'?22:s==='s'?14:s==='r'?16:rand(15,21)}
- // specials: the manager after a treat streak, a prank when security is right behind you
- P.offerWait=Math.max(0,P.offerWait-dt);P.guardCD-=dt;
- if(!P.offer&&!P.offerWait&&P.streak>=P.nextCine&&sec==='n'&&secAt(P.z-MZ-20)==='n'&&!P.tow&&!boss.on&&!P.hop)offerUp('manager');
- else if(!P.offer&&P.guardCD<=0&&P.guard<12&&'nf'.includes(sec)&&'nf'.includes(secAt(P.z-25))&&!P.tow&&!P.hop&&!P.gs&&!boss.on)offerUp('guard');
- if(P.offer>0&&(P.offer-=dt)<=0){P.offer=0;$('offer').hidden=true;if(P.offerK==='manager')P.nextCine=P.streak+10;else P.guardCD=25}
+ while(nextZ>P.z-130){const s=secAt(nextZ);row(nextZ);nextZ-=s==='b'?30:s==='c'?22:s==='s'?14:s==='r'?22:rand(15,21)}
+ // special: a prank when security is right behind you
+ P.guardCD-=dt;
+ if(!P.offer&&P.guardCD<=0&&P.guard<12&&'nf'.includes(sec)&&'nf'.includes(secAt(P.z-25))&&!P.tow&&!P.hop&&!P.gs&&!boss.on)offerUp('guard');
+ if(P.offer>0&&(P.offer-=dt)<=0){P.offer=0;$('offer').hidden=true;P.guardCD=25}
 }
 function pose(dt){
  rig.position.set(P.x,P.y+rideH,P.z);rig.rotation.z=-P.vx*.03;rig.rotation.y=-P.vx*.02;
@@ -1382,7 +1411,7 @@ function pose(dt){
  rig.rotation.z+=Math.sin(t*38)*P.wob*.25;
  if(state==='over'){pivot.rotation.x=Math.min(P.timer*9,TAU*1.5);hop=Math.max(0,Math.sin(Math.min(P.timer*3,Math.PI)))*1.2}
  P.squash=Math.max(0,P.squash-dt*4);
- const run=state==='intro'||(state==='surf'&&P.zoom>0),onB=board.visible,airy=!P.grounded&&!P.onRamp&&!P.gs;
+ const run=state==='intro',onB=board.visible,airy=!P.grounded&&!P.onRamp&&!P.gs;
  dog.d.position.y=(onB?.1:0)+hop-P.squash*.12+(run?Math.abs(Math.sin(t*16))*.12:0);
  dog.d.scale.y=1-P.squash*.15;dog.d.rotation.y=state==='title'?-2.3:P.tow?0:onB?.35:0;dog.head.rotation.y=onB&&!P.tow?-.3:Math.sin(t*1.3)*.3*(state==='title');
  dog.legs.forEach((l,i)=>{const front=i<2;l.rotation.x=run?Math.sin(t*16+(front?0:Math.PI)+(i%2)*.6)*.9:P.tow&&front?-1.2:onB&&airy?(front?-.9:.9):onB?(front?-.25:.3):0});
@@ -1428,7 +1457,7 @@ function update(dt){
  for(const b of trail)if(b.p.z>P.z+14)b.p.y=-20;
  simBalls(trail,dt);drawBalls(trailMesh,trail);simSparks(dt);
  if(carpet.visible)drawCarpet(dt);
- beltTex.offset.y+=dt*2;waterTex.offset.y+=dt*.25;
+ beltTex.offset.y+=dt*2;wreckUpdate(dt);
  for(const o of objs){
   const g=o.grp;
   if(o.kind==='treat'){g.rotation.y+=dt*3;g.position.y=o.y+Math.sin(t*4+o.z)*.12}
@@ -1449,19 +1478,14 @@ function update(dt){
  const gg=guard.g.position;if(!(state==='cine'&&cine.kind==='guard')){gg.x+=(P.x*.8-gg.x)*(1-Math.exp(-dt*3));gg.z=P.z+P.guard*.55+1}guard.bea.material.emissive.setHex((t*5|0)%2?0xff8800:0);
  const onPipe=state==='surf'&&P.gs&&P.gs.obj&&P.gs.obj.kind==='pipe';$('bal').hidden=!onPipe;
  if(onPipe){$('balN').style.left=(50+clamp(P.bal,-1,1)*50)+'%';$('bal').classList.toggle('steady',Math.abs(P.bal)<.25)}
- $('guardTag').hidden=state!=='surf'||'bxesgr'.includes(secAt(P.z));setT('guard',Math.max(0,Math.ceil(P.guard))+'m');$('guardTag').classList.toggle('near',P.guard<10);
+ $('guardTag').hidden=state!=='surf'||'bxsgrm'.includes(secAt(P.z));setT('guard',Math.max(0,Math.ceil(P.guard))+'m');$('guardTag').classList.toggle('near',P.guard<10);
  for(const c of chunks)if(c.g.position.z-CH/2>P.z+12)placeChunk(c,c.k+NCH);
  sun.position.set(P.x+4,12,P.z+3);sun.target.position.set(P.x,0,P.z-2);
  skyCol.setHex(SKY[state==='surf'||state==='cine'?secAt(P.z-25):'n']);bgCol.lerp(skyCol,1-Math.exp(-dt*1.5));scene.fog.color.copy(bgCol);
  pose(dt);cam(dt);musicMix();
- setT('score',Math.floor(P.score).toLocaleString());setT('treats',String(P.treats));setT('aisle',{e:'Exit',s:'Staff only',g:'Garden',r:'Flooded'}[secAt(P.z)]||'Aisle '+aisleNo());setT('airT',state==='surf'&&P.big?bigName(P.big,false):'');
+ setT('score',Math.floor(P.score).toLocaleString());setT('treats',String(P.treats));setT('aisle',{s:'Staff only',g:'Garden',r:'No floor',x:'Boss fight',m:'Manager'}[secAt(P.z)]||'Aisle '+aisleNo());setT('airT',state==='surf'&&P.big?bigName(P.big,false):'');
  $('thint').hidden=!(coarse&&state==='surf'&&P.dist<110&&(SAVE.runs|0)<=3);setT('combo','×'+P.combo);$('comboTag').hidden=P.combo<2;
- // powers: zoom ring, shockwave, bark pips; the exit doors slide open as you get close
- zoomRing.visible=state==='surf'&&P.zoom>0;if(zoomRing.visible){zoomRing.rotation.y+=dt*9;const k=1+.15*Math.sin(t*30);zoomRing.scale.set(k,1,k)}
- if(waveT>0){waveT-=dt;const p=1-waveT/.5;wave.position.set(P.x,.3,P.z-2-p*8);wave.scale.setScalar(1+p*12);wave.material.opacity=1-p;wave.visible=waveT>0}
- exitDoor.op=clamp(exitDoor.op+(P.z-EXIT_Z<30?dt*1.4:-dt*3),0,1);exitDoor.doors.forEach((d,i)=>d.position.x=(i?1:-1)*(2.8+exitDoor.op*5.4));
- barkHud();document.body.classList.toggle('menu',state==='title');document.body.classList.toggle('play',state==='intro'||state==='knock'||state==='surf'||state==='cine');
- const rdy=state==='surf'&&P.streak>=P.nextCine&&!P.offer;$('readyTag').hidden=!rdy;aura.visible=rdy;if(rdy){const k=1+.12*Math.sin(performance.now()*.008);aura.scale.set(k,1,k)}
+document.body.classList.toggle('menu',state==='title');document.body.classList.toggle('play',state==='intro'||state==='knock'||state==='surf'||state==='cine');
 }
 /* ---------- ink outlines: normals+depth pass, then an edge-detect overlay ---------- */
 const nTarget=new T.WebGLRenderTarget(1,1,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});
@@ -1513,7 +1537,6 @@ addEventListener('keydown',e=>{
  if(c==='Space'||c==='ArrowUp'||c==='KeyW')jumpBuf=.15;
  if(c==='ArrowDown'||c==='KeyS')duck();
  if(c==='KeyJ')action('flip');if(c==='KeyK')action('spin');if(c==='KeyL')action('back');
- if(c==='KeyQ')barkBlast();if(c==='KeyR')zoomies();
  if(c==='KeyM')muted=!muted;
 });
 addEventListener('keyup',e=>keys[e.code]=false);
